@@ -21,3 +21,8 @@ environment variable in Vercel if set, and otherwise the rate-limited public Sol
 - `js/rooms.js` holds the copy, including the FAQ. `js/sound.js` synthesises all audio.
 - `studio/` holds the scene source for re-rendering. It is not deployed.
 - `brand/` holds the X logo and banner (source: `studio/brand.py`). It is not deployed.
+
+## Sound, buying guide and pass
+- `studio/sound.py` makes every file in `assets/snd` (all synthesised, no samples). Clip soundtracks `0`-`5` are timed to `assets/film/0`-`5`; if a clip changes, change its times there too.
+- The buy button on the Launch Desk opens only when both `mint` and `buy` (an https link) are set in `config.js`.
+- `js/pass.js` draws the bunker pass in the visitor's browser. Names are never sent to a server.

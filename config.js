@@ -6,6 +6,7 @@ const BUNKER = {
   supply: null,        // e.g. "1,000,000,000"
   launch: null,        // e.g. "14 March 2027, 18:00 UTC"
   decimals: null,      // e.g. "6"
+  buy: null,           // https link where people can swap for $BUNKER. The buy button stays locked until this and mint are both set.
   venue: null,         // e.g. "Raydium"
   allocation: { gold: null, silver: null, usdt: null }, // e.g. "40%"
   rewardMints: {       // token addresses of the reward assets themselves, NOT the $BUNKER contract (that is mint, above)

@@ -1,26 +1,23 @@
-/* All sound is synthesised, and off until the visitor turns it on. */
+/* Sound is off until the visitor turns it on; nothing is downloaded before that.
+   Each clip has its own soundtrack, timed to the picture, over a quiet room tone. */
 const Sound = (() => {
-  let ac, out, on = false, buf;
+  let ac, out, on = false, now = null, room = 0, want = null; const buf = {}, layer = {};
+  const LEVEL = { ambient:[.16,.42,.38,.4,.36,.36,.34], wind:[.75,.07,0,0,0,0,0], siren:[.03,.045,0,0,0,0,0] };   // per room
+  const load = n => buf[n] ||= fetch(`assets/snd/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((y, n) => ac.decodeAudioData(b, y, n))).catch(() => { delete buf[n]; return null; });
+  const mix = (s = 1.6) => { for (const k in layer) layer[k].gain.setTargetAtTime(LEVEL[k][room], ac.currentTime, s / 3); };
   function init() {
-    ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination);
-    buf = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const hum = (f, g) => { const o = ac.createOscillator(), a = ac.createGain(); o.frequency.value = f; a.gain.value = g; o.connect(a).connect(out); o.start(); };
-    hum(49, .10); hum(98.4, .035); hum(147, .012);
-    const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = buf; n.loop = true; f.type = 'lowpass'; f.frequency.value = 210; g.gain.value = .16; n.connect(f).connect(g).connect(out); n.start();
+    ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = 0; const lim = ac.createDynamicsCompressor(); out.connect(lim).connect(ac.destination);
+    for (const k in LEVEL) { const g = layer[k] = ac.createGain(); g.gain.value = 0; g.connect(out); load(k).then(b => { if (!b) return; const s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = .06; s.loopEnd = b.duration - .06; s.connect(g); s.start(0, .06); mix(); }); }
   }
-  function noise(t, len, f0, f1, g0, q = 1, type = 'lowpass') {
-    const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), s = ac.currentTime + t; n.buffer = buf; n.loop = true; f.type = type; f.Q.value = q;
-    f.frequency.setValueAtTime(f0, s); f.frequency.exponentialRampToValueAtTime(f1, s + len); g.gain.setValueAtTime(.0001, s); g.gain.linearRampToValueAtTime(g0, s + Math.min(.02, len / 4)); g.gain.exponentialRampToValueAtTime(.0001, s + len);
-    n.connect(f).connect(g).connect(out); n.start(s, Math.random()); n.stop(s + len + .05);
+  function stop(f = .25) { want = null; if (!now) return; const { s, g } = now; now = null; g.gain.setTargetAtTime(0, ac.currentTime, f / 3); s.stop(ac.currentTime + f * 2); }
+  async function clip(k, video) {
+    if (!on) return; stop(.1); const me = want = {}; const b = await load(k); if (!b || want !== me || !on || video.paused) return;
+    const at = Math.max(0, video.currentTime), s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.connect(g).connect(out); g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(1, ac.currentTime + .04); s.start(0, Math.min(at, b.duration - .01)); now = { s, g }; s.onended = () => { if (now?.s === s) now = null; };
   }
-  function clang(t, f, g0, len = 1.2) {
-    for (const [m, a] of [[1,1],[2.76,.45],[5.4,.22],[8.9,.1]]) { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.frequency.value = f * m; g.gain.setValueAtTime(g0 * a, s); g.gain.exponentialRampToValueAtTime(.0001, s + len / Math.sqrt(m)); o.connect(g).connect(out); o.start(s); o.stop(s + len); }
-  }
-  const go = f => (...a) => { if (on && ac) f(...a); };
+  function tick() { if (!on) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'square'; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(420, t + .03); g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.0001, t + .05); o.connect(g).connect(out); o.start(t); o.stop(t + .06); }
+  document.addEventListener('visibilitychange', () => { if (ac && on) document.hidden ? ac.suspend() : ac.resume(); });
   return {
-    toggle() { if (!ac) init(); on = !on; ac.resume(); out.gain.linearRampToValueAtTime(on ? .8 : 0, ac.currentTime + .4); return on; },
-    vault: go(() => { for (let i = 0; i < 9; i++) noise(.25 + i * .16, .05, 2600, 900, .16, 6, 'bandpass'); noise(1.1, .7, 500, 120, .5); clang(1.75, 92, .3); noise(1.9, .5, 3000, 300, .2, 1, 'bandpass'); noise(2.2, 3, 260, 70, .9, 3); clang(5, 58, .35, 2.4); noise(5, .5, 400, 60, .8); }),
-    slam: go(() => { noise(0, .34, 900, 200, .3); clang(.32, 74, .42, 1.5); noise(.32, .4, 600, 50, 1); noise(.8, .6, 300, 90, .5, 3); }),
-    tick: go(() => { noise(0, .05, 2400, 700, .18, 5, 'bandpass'); })
+    toggle() { if (!ac) init(); on = !on; if (on) { ac.resume(); load(room); } else stop(); out.gain.setTargetAtTime(on ? .85 : 0, ac.currentTime, .12); return on; },
+    room(i) { room = i; if (ac) { mix(); if (on && i < 6) load(i); } }, clip, stop, tick, get state() { return { on, playing:!!now, loaded:Object.keys(buf) }; }
   };
 })();

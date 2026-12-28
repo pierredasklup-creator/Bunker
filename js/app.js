@@ -8,17 +8,18 @@ const val = v => v ? el('span', { className:'ok', textContent:v }) : el('span', 
 /* ---------- moving through the bunker */
 const body = document.body, secs = $$('.room'), idx = id => secs.findIndex(s => s.id === id), plan = $('#plan');
 const rail = $('#rail'); ROOMS.forEach(r => rail.append(el('a', { href:'#' + r.id, textContent:r.name })));
-Stage.onroom = i => { rail.querySelectorAll('a').forEach(a => a.hash === '#' + secs[i].id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); history.replaceState(null, '', i ? '#' + secs[i].id : location.pathname); if (i !== 3) { Stage.focus = [0, 0]; Stage.fz = 0; } };
-const to = async (i, how) => { if (i < 0 || i >= secs.length || Stage.busy) return false; i === 2 && Stage.cur === 1 ? Sound.vault() : Sound.slam(); return Stage.go(i, how); };
-function go(id) { if (Tour.on) Tour.stop(); if (id === 'plan') { if (!plan.open && !Stage.busy) plan.showModal(); return; } plan.close(); const i = idx(id); if (i === Stage.cur) scrollTo({ top:0, behavior:'smooth' }); else to(i); }
+Stage.onplay = (k, v) => Sound.clip(k, v); Stage.onstop = () => Sound.stop();
+Stage.onroom = i => { Sound.room(i); rail.querySelectorAll('a').forEach(a => a.hash === '#' + secs[i].id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); history.replaceState(null, '', i ? '#' + secs[i].id : location.pathname); if (i !== 3) { Stage.focus = [0, 0]; Stage.fz = 0; } };
+const to = async (i, how) => { if (i < 0 || i >= secs.length || Stage.busy) return false; Sound.tick(); return Stage.go(i, how); };
+function go(id) { if (Tour.on) Tour.stop(); if (id === 'pass') { if (!Stage.busy && !$('#pass').open) openPass(); return; } if (id === 'plan') { if (!plan.open && !Stage.busy) plan.showModal(); return; } plan.close(); const i = idx(id); if (i === Stage.cur) scrollTo({ top:0, behavior:'smooth' }); else to(i); }
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); go(a.getAttribute('href').slice(1)); });
 $('#planX').onclick = () => plan.close(); plan.onclick = e => { if (e.target === plan) plan.close(); };
 $('#enterBunker').onclick = () => to(1); $('#open').onclick = () => to(2);
-$('#replay').onclick = () => { if (!Stage.busy) { Sound.vault(); Stage.replay(1); } };
+$('#replay').onclick = () => { if (!Stage.busy) Stage.replay(1); };
 secs.forEach((s, i) => { if (i < 2) return; const n = ROOMS[i], b = el('button', { className:n ? 'lever' : 'ghost', textContent:n ? 'Next room: ' + n.name : 'Back to the surface' }); b.onclick = () => to(n ? i + 1 : 0); s.querySelector('.wrap').append(el('div', { className:'onward' }, b)); });
 
 /* Scrolling on at the edge of a room walks through the door. It has to be a fresh push, so momentum never throws you out. */
-const free = () => !Stage.busy && !plan.open && !Tour.on, bottom = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 3, top = () => scrollY <= 2;
+const free = () => !Stage.busy && !document.querySelector('dialog[open]') && !Tour.on, bottom = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 3, top = () => scrollY <= 2;
 const step = d => { if (d > 0 ? Stage.cur < secs.length - 1 : Stage.cur > 0) to(Stage.cur + d); };
 let lastWheel = 0, armed = 0, sum = 0;
 addEventListener('wheel', e => { const now = performance.now(), d = Math.sign(e.deltaY); if (now - lastWheel > 160) { armed = free() && now - Stage.landed > 500 ? (bottom() ? 1 : 0) | (top() ? 2 : 0) : 0; sum = 0; } lastWheel = now; if (!free() || e.ctrlKey) return; sum += e.deltaY * (e.deltaMode ? 30 : 1); if (d > 0 && armed & 1 && sum > 30 && bottom()) { armed = 0; step(1); } else if (d < 0 && armed & 2 && sum < -30 && top()) { armed = 0; step(-1); } }, { passive:true });
@@ -88,6 +89,9 @@ rows($('#readout'), [['Ticker', '$BUNKER'], ['Network', 'Solana'], ['Total suppl
 const done = [['Reward concept: gold, silver and USDT', true], ['Contract address published', C.mint], ['Reward allocations confirmed', Object.values(C.allocation).every(Boolean)], ['Launch date confirmed', C.launch], ['Distribution schedule confirmed', C.schedule]];
 done.forEach(([t, ok]) => $('#steps').append(el('li', { className:ok ? 'done' : '' }, el('i'), el('span', { textContent:t }), el('em', { textContent:ok ? 'Set' : 'Pending' }))));
 
+/* how to buy: the button opens only when both the address and the venue link are set in config.js */
+const buy = $('#buy'), canBuy = C.mint && /^https:\/\//.test(C.buy || ''); buy.textContent = canBuy ? 'Buy $BUNKER' : 'Buying opens at launch'; if (canBuy) { buy.href = C.buy; buy.target = '_blank'; buy.rel = 'noopener'; } else buy.setAttribute('aria-disabled', 'true');
+
 /* ---------- records terminal */
 const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 function b58len(s) { const by = [0]; for (const c of s) { let k = B58.indexOf(c); if (k < 0) return -1; for (let i = 0; i < by.length; i++) { k += by[i] * 58; by[i] = k & 255; k >>= 8; } while (k) { by.push(k & 255); k >>= 8; } } let z = 0; while (z < s.length && s[z] === '1') z++; return (by.length === 1 && !by[0] ? 0 : by.length) + z; }
@@ -127,7 +131,8 @@ const Tour = { on:false, i:0, paused:false, run:0,
 $('#tourBtn').onclick = $('#tour1').onclick = () => Tour.on ? Tour.stop() : Tour.start();
 tourBox.onclick = e => { const k = e.target.dataset?.t; if (k === 'prev') Tour.i && Tour.at(Tour.i - 1); if (k === 'next') Tour.next(); if (k === 'exit') Tour.stop(); if (k === 'pause') { Tour.paused = !Tour.paused; e.target.textContent = Tour.paused ? 'Resume' : 'Pause'; } };
 addEventListener('keydown', e => { if (e.key === 'Escape' && Tour.on) Tour.stop(); });
-history.scrollRestoration = 'manual'; const start = location.hash.slice(1); Stage.show(Math.max(0, idx(start))); if (start === 'plan') plan.showModal();
+history.scrollRestoration = 'manual'; const start = location.hash.slice(1); Stage.show(Math.max(0, idx(start))); if (start === 'plan') plan.showModal(); if (start === 'pass') openPass();
 
 $('#snd').onclick = e => { const on = Sound.toggle(); e.target.textContent = on ? 'Sound on' : 'Sound off'; e.target.setAttribute('aria-pressed', on); };
 }
+const solid = () => document.documentElement.classList.toggle('scrolled', scrollY > 60); addEventListener('scroll', solid, { passive:true }); solid();

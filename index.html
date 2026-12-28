@@ -59,6 +59,7 @@
     <div class="row">
       <button id="open" class="lever">Open the vault</button>
       <a class="ghost" href="#plan">Floor plan</a>
+      <a class="ghost" href="#pass">Get your pass</a>
     </div>
     <span class="hint">Or keep scrolling to open it</span>
   </div>
@@ -80,6 +81,15 @@
       <div class="tabs" role="tablist" aria-label="Specimens" id="specs"></div>
       <div id="spec" role="tabpanel" aria-live="polite"></div>
     </div>
+    <div class="plate flow">
+      <h2>How rewards work</h2>
+      <ol>
+        <li><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="18"/><path d="M27 22v20h7a5.5 5.5 0 0 0 0-11h-7m0-9h6a4.5 4.5 0 0 1 0 9"/></svg><h3>Hold $BUNKER</h3><p>Keep the token in your own Solana wallet. The minimum holding is <b class="pend">pending</b>.</p></li>
+        <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="10" width="48" height="42" rx="3"/><circle cx="32" cy="31" r="12"/><path d="M32 19v24M20 31h24M14 52v5M50 52v5"/></svg><h3>The vault is stocked</h3><p>The plan is to set rewards aside for holders. Where they come from and how much goes in is <b class="pend">pending</b>.</p></li>
+        <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 20h24l5 14H15zM8 38h22l5 15H3zM34 38h22l5 15H37"/></svg><h3>Holders receive</h3><p>Gold, silver and USDT go out to holders. The split and schedule are <b class="pend">pending</b>.</p></li>
+      </ol>
+      <p class="risk">Rewards are not guaranteed, and the value of $BUNKER and of every reward asset can fall.</p>
+    </div>
   </div>
 </section>
 
@@ -95,6 +105,16 @@
       </div>
       <dl class="plate readout" id="readout"></dl>
       <div class="plate steps"><h3>Launch sequence</h3><ol id="steps"></ol></div>
+      <div class="plate buy" id="howto">
+        <h2>How to buy</h2>
+        <ol>
+          <li><h3>Get a wallet</h3><p>Install a Solana wallet such as Phantom or Solflare, from its official website. Write the seed phrase on paper and never share it.</p></li>
+          <li><h3>Add SOL</h3><p>Buy SOL on an exchange and send it to your wallet address. Keep a little extra for network fees.</p></li>
+          <li><h3>Check the address</h3><p>Copy the $BUNKER contract address from the top of this site. Do not use one from a message, a reply or a search result.</p></li>
+          <li><h3>Swap</h3><p>Swap SOL for $BUNKER, and compare the full address once more before you confirm.</p></li>
+        </ol>
+        <div class="row"><a class="lever" id="buy"></a><span>Only spend what you can afford to lose.</span></div>
+      </div>
     </div>
   </div>
 </section>
@@ -120,6 +140,7 @@ Never enter a seed phrase or private key here, or on any site.</pre>
       <div class="cover"><h2>Field Manual</h2><p>Questions from the airlock, answered plainly.</p><svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="36"/><circle cx="60" cy="60" r="12"/><path d="M60 48V24M60 72v24M48 60H24M72 60h24M51 51 35 35M69 69l16 16M69 51l16-16M51 69 35 85"/></g></svg></div>
       <div class="faq" id="faq"></div>
     </article>
+    <div class="plate passcall"><div><h2>Get your bunker pass</h2><p>Put your name on an access pass and post it on X.</p></div><a class="lever" href="#pass">Make my pass</a></div>
     <footer>
       <p>$BUNKER is a pre-launch project. Token details and reward allocations are unconfirmed until published on the Launch Desk. Nothing here is financial advice, an offer, or a promise of any return. Crypto assets can lose all their value.</p>
       <p>USDT is a product of Tether. $BUNKER is not affiliated with, endorsed by or sponsored by Tether or the Solana Foundation.</p>
@@ -139,6 +160,21 @@ Never enter a seed phrase or private key here, or on any site.</pre>
   </div>
 </dialog>
 
+<dialog id="pass" aria-labelledby="passT">
+  <div class="plate planplate">
+    <div class="head"><h2 id="passT">Your bunker pass</h2><button id="passX" class="ghost" type="button">Close</button></div>
+    <div class="passbox">
+      <canvas id="card" role="img" aria-label="Preview of your bunker access pass"></canvas>
+      <form id="pform">
+        <label for="pname">Name or X handle</label><input id="pname" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Your name">
+        <label for="proom">Station</label><select id="proom"></select>
+        <button class="lever" id="psave" type="button">Save picture</button><button class="ghost" id="ppost" type="button">Post on X</button>
+        <p id="pnote" role="status"></p><p class="risk">The pass is made on your own device. Your name is not sent to us.</p>
+      </form>
+    </div>
+  </div>
+</dialog>
+
 <div id="tour" role="region" aria-label="Guided tour" hidden>
   <div class="bar"><i></i></div>
   <strong></strong><p aria-live="polite"></p>
@@ -148,6 +184,7 @@ Never enter a seed phrase or private key here, or on any site.</pre>
 <script src="js/rooms.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/sound.js"></script>
+<script src="js/pass.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

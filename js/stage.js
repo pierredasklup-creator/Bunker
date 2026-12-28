@@ -37,12 +37,12 @@ const Stage = (() => {
     } catch { ok = false; }
     clearTimeout(hint); root.classList.remove('loading');
     if (ok) {
-      v.classList.add('on'); root.classList.add('playing'); await wait(260); under();
+      v.classList.add('on'); root.classList.add('playing'); S.onplay?.(k, v); await wait(260); under();
       let at = v.currentTime, still = performance.now();
       while (!gone && !v.ended && v.currentTime < v.duration - .04) { await wait(50); if (v.currentTime !== at) { at = v.currentTime; still = performance.now(); } else if (performance.now() - still > 1800) break; }
       root.classList.remove('playing');
     }
-    skip = null; return ok ? v : false;
+    if (gone) S.onstop?.(); skip = null; return ok ? v : false;
   }
   const hideClip = async v => { if (!v) return; v.classList.remove('on'); await wait(260); v.pause(); };
 
