@@ -20,3 +20,4 @@ environment variable in Vercel if set, and otherwise the rate-limited public Sol
 - `js/app.js` runs navigation, scroll-to-next-room, the vault replay, floor plan, turntables, terminal and guided tour.
 - `js/rooms.js` holds the copy, including the FAQ. `js/sound.js` synthesises all audio.
 - `studio/` holds the scene source for re-rendering. It is not deployed.
+- `brand/` holds the X logo and banner (source: `studio/brand.py`). It is not deployed.
