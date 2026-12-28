@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/stencil.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/airlock.webp" as="image">
+<link rel="preload" href="assets/surface.webp" as="image">
 <link rel="stylesheet" href="css/bunker.css">
 </head>
 <body>
@@ -21,63 +21,56 @@
 <canvas id="stage" aria-hidden="true"></canvas>
 
 <header>
-  <a class="brand" href="#airlock">$BUNKER</a>
+  <a class="brand" href="#surface">$BUNKER</a>
   <nav aria-label="Bunker rooms" id="rail"></nav>
   <div class="tools">
     <button id="snd" class="tool" aria-pressed="false">Sound off</button>
+    <a class="tool" href="#plan">Floor plan</a>
     <button id="tourBtn" class="tool hot">Guided tour</button>
   </div>
 </header>
 
 <main>
-<section id="airlock" class="room hero" data-room="airlock">
-  <video id="film" muted playsinline preload="auto" src="assets/vault.mp4" aria-hidden="true"></video>
+<section id="surface" class="room hero" data-room="surface">
   <div class="shade"></div>
-  <div class="title">
+  <div class="wrap title">
     <h1>$BUNKER</h1>
     <p>End times are near. Stock your $BUNKER with essentials; Gold, Silver &amp; USDT.</p>
     <div class="row">
-      <button id="open" class="lever">Open the vault</button>
-      <a class="ghost" href="#plan">See the floor plan</a>
+      <button id="enterBunker" class="lever">Enter the bunker</button>
+      <button id="tour1" class="ghost">Guided tour</button>
     </div>
-  </div>
-  <div class="opened" aria-live="polite">
-    <ul><li class="gold">Gold</li><li class="usdt">USDT</li><li class="silver">Silver</li></ul>
-    <div class="row">
-      <button id="replay" class="lever">Replay opening</button>
-      <a class="ghost" href="#vault">Inspect the rewards</a>
-    </div>
-  </div>
-  <button id="skipFilm" class="tool">Skip</button>
-</section>
-
-<section id="plan" class="solid">
-  <div class="wrap">
-    <div class="head">
-      <h2>Bunker floor plan</h2>
-      <p>Six rooms, cut open from above. Pick one to switch its lights on, then walk in.</p>
-    </div>
-    <div class="planbox">
-      <div class="map" id="map"><img src="assets/plan.webp" width="1800" height="1238" alt="Overhead cutaway of the bunker: Airlock, Reward Vault and Concept Lab along the top; Field Manual, Records Terminal and Launch Desk along the bottom." loading="lazy"><img class="lit" src="assets/plan.webp" alt="" aria-hidden="true" loading="lazy"></div>
-      <aside class="plate" id="info" aria-live="polite">
-        <h3></h3><p></p>
-        <button class="lever" id="enter">Enter room</button>
-        <button class="ghost" id="tour2">Take the guided tour</button>
-      </aside>
-    </div>
+    <span class="hint">Or scroll to walk in</span>
   </div>
 </section>
+<div class="travel" data-t="0"></div>
 
-<section id="vault" class="room tall" data-room="reward">
+<section id="airlock" class="room" data-room="airlock">
+  <div class="wrap" id="plan">
+    <div class="plate planplate">
+      <div class="head"><h2>Bunker floor plan</h2><p>Six rooms, cut open from above. Pick one to switch its lights on, then walk in.</p></div>
+      <div class="planbox">
+        <div class="map" id="map"><img src="assets/plan.webp" width="1800" height="1238" alt="Overhead cutaway of the bunker: Airlock, Reward Vault and Concept Lab along the top; Field Manual, Records Terminal and Launch Desk along the bottom."><img class="lit" src="assets/plan.webp" alt="" aria-hidden="true"></div>
+        <aside id="info" aria-live="polite"><h3></h3><p></p><button class="lever" id="enter">Enter room</button></aside>
+      </div>
+    </div>
+  </div>
+  <div class="cta"><button id="open" class="lever">Open the vault</button></div>
+</section>
+<div class="travel long" data-t="1"></div>
+
+<section id="vault" class="room" data-room="reward">
   <div class="wrap">
-    <div class="head"><h2>Reward Vault</h2><p>The reward basket holds three assets. Drag any of them to turn it in the light.</p></div>
+    <div class="head"><h2>Reward Vault</h2><p>The reward basket holds three assets. Drag any of them to turn it in the light.</p><button id="replay" class="ghost">Replay the vault opening</button></div>
     <div class="cards" id="cards"></div>
     <dl class="plate manifest" id="manifest"></dl>
   </div>
 </section>
 
+<div class="travel" data-t="2"></div>
+
 <section id="lab" class="room" data-room="lab">
-  <div class="wrap low">
+  <div class="wrap">
     <div class="plate concept">
       <h2>Concept Lab</h2>
       <p>One token, three very different stores of value. $BUNKER is designed so that holders’ rewards come from a basket rather than a single asset. Choose a specimen to see why it is in there.</p>
@@ -87,7 +80,9 @@
   </div>
 </section>
 
-<section id="desk" class="room tall" data-room="desk">
+<div class="travel" data-t="3"></div>
+
+<section id="desk" class="room" data-room="desk">
   <div class="wrap">
     <div class="head"><h2>Launch Desk</h2><p>Live status of the token. Anything not confirmed is marked pending, and stays that way until it is final.</p></div>
     <div class="deskgrid">
@@ -103,8 +98,10 @@
   </div>
 </section>
 
+<div class="travel" data-t="4"></div>
+
 <section id="records" class="room" data-room="records">
-  <div class="wrap low">
+  <div class="wrap">
     <div class="crt">
       <h2>Records Terminal</h2>
       <p>Enter a public Solana wallet address to look up its reward record. Reading a public address needs no wallet connection and no signature.</p>
@@ -118,36 +115,30 @@ Never enter a seed phrase or private key here, or on any site.</pre>
   </div>
 </section>
 
-<section id="manual" class="room tall" data-room="manual">
+<div class="travel" data-t="5"></div>
+
+<section id="manual" class="room" data-room="manual">
   <div class="wrap">
     <article class="paper">
       <div class="cover"><h2>Field Manual</h2><p>Questions from the airlock, answered plainly.</p><svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="36"/><circle cx="60" cy="60" r="12"/><path d="M60 48V24M60 72v24M48 60H24M72 60h24M51 51 35 35M69 69l16 16M69 51l16-16M51 69 35 85"/></g></svg></div>
       <div class="faq" id="faq"></div>
     </article>
-  </div>
-</section>
-
-<section id="surface" class="room" data-room="surface">
-  <div class="wrap low">
-    <div class="end">
-      <h2>The hatch is still open.</h2>
-      <a class="lever" href="#airlock">Go back down</a>
-    </div>
     <footer>
       <p>$BUNKER is a pre-launch project. Token details and reward allocations are unconfirmed until published on the Launch Desk. Nothing here is financial advice, an offer, or a promise of any return. Crypto assets can lose all their value.</p>
       <p>USDT is a product of Tether. $BUNKER is not affiliated with, endorsed by or sponsored by Tether or the Solana Foundation.</p>
     </footer>
   </div>
 </section>
+
 </main>
 
-<div id="doors" aria-hidden="true"><i></i><i></i><b></b></div>
 <div id="tour" role="region" aria-label="Guided tour" hidden>
   <div class="bar"><i></i></div>
   <strong></strong><p aria-live="polite"></p>
   <div class="row"><button data-t="prev">Back</button><button data-t="pause">Pause</button><button data-t="next">Next room</button><button data-t="exit">Leave tour</button></div>
 </div>
 <script src="config.js"></script>
+<script src="assets/walk/frames.js"></script>
 <script src="js/rooms.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/sound.js"></script>

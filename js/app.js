@@ -5,44 +5,44 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const el = (t, props = {}, ...kids) => { const e = Object.assign(document.createElement(t), props); e.append(...kids); return e; };
 const val = v => v ? el('span', { className:'ok', textContent:v }) : el('span', { className:'pend', textContent:'Pending' });
 
-/* ---------- floor slabs between rooms */
-const SLAB = { vault:'Reward Vault', lab:'Concept Lab', desk:'Launch Desk', records:'Records Terminal', manual:'Field Manual', surface:'Surface hatch' };
-for (const [id, name] of Object.entries(SLAB)) $('#' + id).prepend(el('div', { className:'slab', ariaHidden:'true' }, el('span', { textContent:name })));
-
-/* ---------- room navigation through the blast doors */
-const doors = $('#doors'); let moving = false;
-async function go(id, name) {
-  const t = document.getElementById(id); if (!t || moving) return;
-  const jump = () => { scrollTo({ top: t.getBoundingClientRect().top + scrollY + (t.querySelector('.slab')?.offsetHeight || 0), behavior:'instant' }); history.replaceState(null, '', '#' + id); };
-  if (calm) return jump();
-  moving = true; doors.querySelector('b').textContent = name || ROOMS.find(r => r.id === id)?.name || (id === 'plan' ? 'Floor plan' : 'Surface');
-  Sound.slam(); doors.className = 'shut'; await wait(520); document.body.classList.add('jolt'); jump(); await wait(520); document.body.classList.remove('jolt');
-  doors.className = 'open'; await wait(700); doors.className = ''; moving = false;
+/* ---------- moving through the bunker */
+const body = document.body, secs = $$('.room'), idx = id => secs.findIndex(s => s.id === id);
+let trip = 0;                                                     // any new trip, or a hand on the scroll, cancels the last
+const cancel = () => { trip++; Stage.auto = false; };
+for (const ev of ['wheel', 'touchstart', 'keydown']) addEventListener(ev, e => { if (ev === 'keydown' && !['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key) || e.target.closest?.('button,input,summary,#tour')) return; if (Stage.auto) cancel(); if (Tour.on && !Tour.busy) Tour.stop(); }, { passive:true });
+function glide(to, ms) {                                          // drive the scroll like a dolly
+  const me = ++trip, from = scrollY, t0 = performance.now(); if (calm) { Stage.jump(to); return Promise.resolve(true); }
+  Stage.auto = true; Stage.y = from;
+  return new Promise(done => { const step = now => { if (me !== trip) return done(false); const x = Math.min(1, (now - t0) / ms), e = x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2, k = .35 * e + .65 * (x * x * (3 - 2 * x)); scrollTo({ top:from + (to - from) * k, behavior:'instant' }); if (x < 1) requestAnimationFrame(step); else { Stage.auto = false; done(true); } }; requestAnimationFrame(step); });
 }
-document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); if (a.className === 'skip') { $('#plan').scrollIntoView(); $('#map button').focus(); return; } if (Tour.on) Tour.stop(); go(a.getAttribute('href').slice(1)); });
+const rest = i => i ? Math.max(Stage.start(i) + innerHeight * .45, secs[i].offsetTop - innerHeight * .1) : 0;
+async function film(i, a, b, ms) {                                // play a walk in place, without scrolling
+  if (!await Stage.ready(i)) return false; const t0 = performance.now(); Stage.film = { i, p:a };
+  await new Promise(done => { const s = now => { const x = Math.min(1, (now - t0) / ms); if (Stage.film) Stage.film.p = a + (b - a) * x; x < 1 && Stage.film ? requestAnimationFrame(s) : done(); }; requestAnimationFrame(s); }); return true;
+}
+async function dim(to, ms) { const a = Stage.dim, t0 = performance.now(); await new Promise(d => { const s = n => { const x = Math.min(1, (n - t0) / ms); Stage.dim = a + (to - a) * x; Stage.kick?.(); x < 1 ? requestAnimationFrame(s) : d(); }; requestAnimationFrame(s); }); }
+let flying = false;
+async function go(id, plain) {
+  if (flying) return; const plan = id === 'plan', i = idx(plan ? 'airlock' : id); if (i < 0) return; cancel();
+  const y = plan ? $('#plan .plate').getBoundingClientRect().top + scrollY - 76 : rest(i);
+  history.replaceState(null, '', '#' + id); if (calm || !Stage.kick) return Stage.jump(y);
+  flying = true; body.classList.add('flying'); Sound.slam(); const door = i ? i - 1 : -1; if (door >= 0) Stage.ready(door, 100);
+  await dim(0, 320); Stage.jump(y); 
+  if (door >= 0 && !plain) { const c = TRAVEL[door].cut || 0, ok = await Stage.ready(door); if (ok) { Stage.film = { i:door, p:c }; await wait(60); dim(1, 350); Sound.tick(); await film(door, c, 1, door === 1 ? 6500 : 2300); } }
+  Stage.film = null; dim(1, 300); body.classList.remove('flying'); flying = false;
+}
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); if (Tour.on) Tour.stop(); go(a.getAttribute('href').slice(1)); if (a.className === 'skip') $('#map button').focus({ preventScroll:true }); });
 const rail = $('#rail'); ROOMS.forEach(r => rail.append(el('a', { href:'#' + r.id, textContent:r.name })));
-const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) rail.querySelectorAll('a').forEach(a => a.hash === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }), { rootMargin:'-50% 0px -50% 0px' });
-$$('main section').forEach(s => spy.observe(s));
 
-/* ---------- vault film */
-const hero = $('#airlock'), film = $('#film');
-const state = s => { hero.dataset.state = s; }; state('closed');
-/* the door starts right of centre; keep it framed on narrow screens as the camera moves in */
-/* object-position % is relative to the overflow, so convert from a focus point in the frame */
-const focusX = f => { const w = hero.clientWidth, h = hero.clientHeight, iw = h * 16 / 9; if (iw <= w) return 50; return Math.min(100, Math.max(0, (f * iw - w / 2) / (iw - w) * 100)); };
-function frameFilm() { const t = film.currentTime, u = Math.min(1, Math.max(0, (t - 2.4) / 2.6)), e = u * u * (3 - 2 * u); film.style.objectPosition = `${focusX(.655 - .155 * e)}% 50%`; if (hero.dataset.state === 'playing') requestAnimationFrame(frameFilm); }
-addEventListener('resize', () => frameFilm());
-async function openVault() {
-  if (hero.dataset.state === 'playing') return;
-  film.pause(); film.currentTime = 0; state('ready'); Stage.live = 0; Stage.kick?.();
-  if (calm) { film.currentTime = 99; state('open'); return; }
-  await wait(420); state('playing'); frameFilm(); Sound.vault();
-  try { await film.play(); } catch { state('closed'); Stage.live = 1; }
-}
-function finish() { if (hero.dataset.state !== 'playing') return; state('open'); Stage.live = 1; frameFilm(); }
-film.addEventListener('ended', finish); film.addEventListener('error', () => { if (hero.dataset.state === 'playing') { state('closed'); Stage.live = 1; go('vault'); } });
-$('#skipFilm').onclick = () => { film.pause(); film.currentTime = Math.max(0, (film.duration || 7.5) - .05); finish(); };
-$('#open').onclick = $('#replay').onclick = openVault;
+/* content breathes in and out as you arrive and leave */
+const fades = secs.map(s => [s, [...s.querySelectorAll('.wrap,.cta,.shade')]]); let cur = -1;
+Stage.onframe = at => {
+  const h = innerHeight, now = at.room ?? (at.p > .5 ? at.travel + 1 : at.travel); if (now !== cur) { cur = now; rail.querySelectorAll('a').forEach(a => a.hash === '#' + secs[cur].id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }
+  if (calm) return; for (const [s, ks] of fades) { const r = s.getBoundingClientRect(); if (r.top > h * 1.2 || r.bottom < -h * .2) continue; const o = Math.min(1, Math.max(0, (h * .9 - r.top) / (h * .35)), Math.max(0, (r.bottom - h * .42) / (h * .3))); for (const k of ks) k.style.opacity = o.toFixed(3); }
+};
+$('#enterBunker').onclick = () => { Sound.slam(); glide(Stage.start(1) + 4, 8000); };
+$('#open').onclick = async () => { Stage.jump(Stage.end(1) - 2); Sound.vault(); if (await glide(Stage.start(2) + 4, 7500)) glide(rest(2), 1600); };
+$('#replay').onclick = async () => { if (flying || calm) return; flying = true; body.classList.add('flying'); await dim(0, 300); if (await Stage.ready(1)) { Stage.film = { i:1, p:0 }; await wait(80); dim(1, 400); Sound.vault(); await film(1, 0, 1, 7500); } Stage.film = null; dim(1, 200); body.classList.remove('flying'); flying = false; };
 
 /* ---------- floor plan */
 const map = $('#map'), info = $('#info'); let picked = null;
@@ -114,20 +114,26 @@ $('#check').onsubmit = async e => {
 /* ---------- field manual */
 FAQ.forEach(([q, a], i) => { const d = el('details', { open:i === 0 }, el('summary', { textContent:q }), el('p', { textContent:a })); $('#faq').append(d); });
 
-/* ---------- guided tour */
-const tourBox = $('#tour');
-const Tour = { on:false, i:0, t:0, paused:false,
-  async at(i) { if (moving) return; this.i = i; this.t = 0; const r = ROOMS[i]; tourBox.querySelector('strong').textContent = r.name; tourBox.querySelector('p').textContent = r.tour; tourBox.querySelector('[data-t=prev]').disabled = !i; tourBox.querySelector('[data-t=next]').textContent = i === ROOMS.length - 1 ? 'Finish' : 'Next room'; Stage.boost = 0; await go(r.id); if (!this.on) return; Stage.boost = 1; if (!i) openVault(); },
-  start() { if (moving) return; this.on = true; this.paused = false; tourBox.querySelector('[data-t=pause]').textContent = 'Pause'; tourBox.hidden = false; document.body.classList.add('touring'); this.at(0); this.last = performance.now(); requestAnimationFrame(n => this.tick(n)); tourBox.querySelector('[data-t=next]').focus({ preventScroll:true }); },
-  stop() { this.on = false; tourBox.hidden = true; document.body.classList.remove('touring'); Stage.boost = 0; },
-  next() { if (moving) return; if (this.i === ROOMS.length - 1) { this.stop(); go('plan'); } else this.at(this.i + 1); },
-  tick(n) { if (!this.on) return; const L = this.i ? 9000 : 12000; if (!this.paused && !moving && !calm) this.t += Math.min(100, n - this.last); this.last = n; tourBox.querySelector('.bar i').style.transform = `scaleX(${Math.min(1, this.t / L)})`; if (this.t > L) this.next(); requestAnimationFrame(x => this.tick(x)); }
+/* ---------- guided tour: the same walk, with someone else holding the camera */
+const tourBox = $('#tour'), bar = tourBox.querySelector('.bar i');
+const Tour = { on:false, i:0, paused:false, run:0, busy:false,
+  async at(i, first) {
+    const me = ++this.run, r = ROOMS[i], n = i + 1; this.i = i; this.busy = true; bar.style.transform = 'scaleX(0)'; Stage.boost = 0;
+    tourBox.querySelector('strong').textContent = r.name; tourBox.querySelector('p').textContent = r.tour; tourBox.querySelector('[data-t=prev]').disabled = !i; tourBox.querySelector('[data-t=next]').textContent = i === ROOMS.length - 1 ? 'Finish' : 'Next room';
+    const here = first || Stage.at?.room === i || (Stage.at?.travel ?? -1) === i;
+    if (here) { if (first) Stage.jump(0); else if (Stage.at.travel == null) Stage.jump(Stage.end(i)); if (i === 1) Sound.vault(); else Sound.slam(); await glide(Stage.start(n) + innerHeight * .4, i === 0 ? 8000 : i === 1 ? 7500 : 5500); }
+    else { cancel(); await dim(0, 300); Stage.jump(Stage.start(n) + innerHeight * .4); await dim(1, 400); }
+    if (me !== this.run || !this.on) return; this.busy = false; Stage.boost = 1; let t = 0, last = performance.now();
+    const tick = now => { if (me !== this.run || !this.on) return; if (!this.paused && !calm) t += Math.min(100, now - last); last = now; bar.style.transform = `scaleX(${Math.min(1, t / 7500)})`; t > 7500 ? this.next() : requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  },
+  start() { if (flying) return; this.on = true; this.paused = false; tourBox.querySelector('[data-t=pause]').textContent = 'Pause'; tourBox.hidden = false; body.classList.add('touring'); $('#tourBtn').textContent = 'Leave tour'; this.at(0, true); tourBox.querySelector('[data-t=next]').focus({ preventScroll:true }); },
+  stop() { this.on = false; this.run++; this.busy = false; cancel(); Stage.dim = 1; tourBox.hidden = true; body.classList.remove('touring'); $('#tourBtn').textContent = 'Guided tour'; Stage.boost = 0; },
+  next() { if (this.i === ROOMS.length - 1) this.stop(); else this.at(this.i + 1); }
 };
-$('#tourBtn').onclick = $('#tour2').onclick = () => Tour.on ? Tour.stop() : Tour.start();
+$('#tourBtn').onclick = $('#tour1').onclick = () => Tour.on ? Tour.stop() : Tour.start();
 tourBox.onclick = e => { const k = e.target.dataset?.t; if (k === 'prev') Tour.i && Tour.at(Tour.i - 1); if (k === 'next') Tour.next(); if (k === 'exit') Tour.stop(); if (k === 'pause') { Tour.paused = !Tour.paused; e.target.textContent = Tour.paused ? 'Resume' : 'Pause'; } };
 addEventListener('keydown', e => { if (e.key === 'Escape' && Tour.on) Tour.stop(); });
-/* scrolling by hand ends the tour rather than fighting it */
-for (const ev of ['wheel', 'touchmove']) addEventListener(ev, () => { if (Tour.on && !moving) Tour.stop(); }, { passive:true });
+if (location.hash.length > 1 && document.getElementById(location.hash.slice(1))) { history.scrollRestoration = 'manual'; addEventListener('load', () => go(location.hash.slice(1), true)); }
 
 $('#snd').onclick = e => { const on = Sound.toggle(); e.target.textContent = on ? 'Sound on' : 'Sound off'; e.target.setAttribute('aria-pressed', on); };
 }
