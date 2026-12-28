@@ -1,0 +1,21 @@
+# $BUNKER | The Reward Vault
+
+A static site with no build step. Serve the folder, or push to `main` and Vercel deploys it.
+
+    python3 -m http.server 8000
+
+## When token details are confirmed
+
+Edit `config.js` only. Any value left as `null` shows as **Pending** across the site. Setting `mint` turns on the
+Copy button, the Solana Explorer link and the balance lookup in the Records Terminal.
+
+The balance lookup runs in `api/holdings.js`, so no RPC key ever reaches the browser. It uses the `SOLANA_RPC_URL`
+environment variable in Vercel if set, and otherwise the rate-limited public Solana endpoint.
+
+## How it is made
+
+- `assets/` holds path-traced renders (Blender Cycles). Each room is a still, a depth map and a separate alarm-light pass.
+- `js/stage.js` combines them in one WebGL canvas: parallax, camera moves, torch, fog, dust and pulsing alarms.
+- `js/app.js` runs navigation, the vault film, floor plan, turntables, terminal and guided tour.
+- `js/rooms.js` holds the copy, including the FAQ. `js/sound.js` synthesises all audio.
+- `studio/` holds the scene source for re-rendering. It is not deployed.
