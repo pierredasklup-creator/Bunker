@@ -57,7 +57,7 @@ pick(ROOMS[1]); $('#enter').onclick = () => go(picked.id);
 
 /* ---------- reward basket: rendered turntables, 32 angles in an 8x4 sheet */
 ASSETS.forEach((a, i) => {
-  const spin = el('div', { className:'spin', tabIndex:0, role:'slider', ariaLabel:`Rotate ${a.name}` }); spin.style.backgroundImage = `url(assets/${a.id}.webp)`;
+  const spin = el('div', { className:'spin', tabIndex:0, role:'slider', ariaLabel:`Rotate ${a.name}` }); spin.style.backgroundImage = `url(assets/${a.id}.webp?v=2)`;
   spin.setAttribute('aria-valuemin', 0); spin.setAttribute('aria-valuemax', 31);
   const card = el('article', { className:'card ' + a.id }, spin, el('h3', { textContent:a.name }), el('p', { textContent:a.line }), el('div', { className:'alloc' }, 'Allocation', val(C.allocation[a.id])));
   $('#cards').append(card);

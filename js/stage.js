@@ -21,7 +21,7 @@ const Stage = (() => {
   S.where = y => { for (let i = 0; i < map.length; i++) { if (y < map[i][0]) return { room:i }; if (y <= map[i][1]) return { travel:i, p:(y - map[i][0]) / (map[i][1] - map[i][0]) }; } return { room:map.length }; };
   S.jump = y => { scrollTo({ top:y, behavior:'instant' }); S.y = y; };
   S.measure = measure;
-  if (!gl) { document.documentElement.classList.add('nogl'); secs.forEach(s => s.style.backgroundImage = `url(assets/${s.dataset.room}.webp)`); measure(); addEventListener('resize', measure); S.ready = async () => false; return S; }
+  if (!gl) { document.documentElement.classList.add('nogl'); secs.forEach(s => s.style.backgroundImage = `url(assets/${s.dataset.room}.webp?v=2)`); measure(); addEventListener('resize', measure); S.ready = async () => false; return S; }
 
   /* ----- shader */
   const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}';
@@ -76,7 +76,7 @@ void main(){
   function need(i) {
     const k = secs[i]?.dataset.room; if (!k) return; if (rooms[k]) return rooms[k];
     const o = rooms[k] = { k, a:null, born:0 }, al = k !== 'reward' && k !== 'surface';
-    Promise.all([load(`assets/${k}.webp`), load(`assets/${k}_d.webp`), al ? load(`assets/${k}_a.webp`) : black]).then(([a, d, b]) => { Object.assign(o, { a, d, b, born:performance.now() }); kick(); });
+    Promise.all([load(`assets/${k}.webp?v=2`), load(`assets/${k}_d.webp?v=2`), al ? load(`assets/${k}_a.webp?v=2`) : black]).then(([a, d, b]) => { Object.assign(o, { a, d, b, born:calm ? -1e4 : performance.now() }); kick(); });
     return o;
   }
 
@@ -99,7 +99,7 @@ void main(){
   function put(j, i, g) { const k = i + ':' + g; if (slot[j].k === k) return; if (slot[1 - j].k === k) { slot.reverse(); return put(j, i, g); } gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, slot[j].t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, reel[i].bmp.get(g)); slot[j].k = k; }
 
   /* ----- frame loop */
-  const mouse = [0,0], m = [0,0], foc = [0,.04,.26]; let dpr = Math.min(devicePixelRatio || 1, innerWidth < 800 ? 1.25 : 1.5), slow = 0, last = 0, req = 0, lastF = 0, T = 0;
+  const mouse = [0,0], m = [0,0], foc = [0,.04,.26]; let settle = 0, dpr = Math.min(devicePixelRatio || 1, innerWidth < 800 ? 1.25 : 1.5), slow = 0, last = 0, req = 0, lastF = 0, T = 0;
   addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; mouse[0] = e.clientX / innerWidth * 2 - 1; mouse[1] = 1 - e.clientY / innerHeight * 2; }, { passive:true });
   const wide = () => cv.width > cv.height;
   function common(fx, fog, lv, op, sf) { gl.uniform2f(U.R, cv.width, cv.height); gl.uniform2f(U.M, m[0], m[1]); gl.uniform1f(U.T, T % 1000); gl.uniform1f(U.FX, fx); gl.uniform1f(U.FG, fog); gl.uniform1f(U.LV, lv); gl.uniform1f(U.OP, op); gl.uniform1f(U.SF, sf); gl.uniform1f(U.DM, S.dim); }
@@ -110,12 +110,13 @@ void main(){
     gl.uniform1f(U.Z, lv * (.035 + .03 * Math.sin(T * .22) + S.boost * .14) + f[2]); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function walk(i, p, op) {
-    const r = reel[i], n = TRAVEL[i].n, x = p * (n - 1), dir = x >= lastF ? 1 : -1; lastF = x; want(i, true);
+    const r = reel[i], n = TRAVEL[i].n, at = TRAVEL[i].at; let a0 = 0, a1 = n - 1; while (a1 - a0 > 1) { const c = a0 + a1 >> 1; at[c] <= p ? a0 = c : a1 = c; }
+    const x = a0 + Math.min(1, Math.max(0, (p - at[a0]) / (at[a1] - at[a0]))), dir = x >= lastF ? 1 : -1; lastF = x; want(i, true);
     const near = Math.round(x); let lo = -1, hi = -1; decode(i, near, dir);
     for (let g = Math.floor(x); g >= 0 && g > x - 20; g--) if (r.bmp.has(g)) { lo = g; break; }
     for (let g = Math.floor(x) + 1; g < n && g < x + 20; g++) if (r.bmp.has(g)) { hi = g; break; }
     if (lo < 0 && hi < 0) return false; if (lo < 0) lo = hi; if (hi < 0) hi = lo;
-    let mx = hi > lo ? (x - lo) / (hi - lo) : 0; if (hi - lo > 2) mx = mx > .5 ? 1 : 0;      // far apart: snap, don't ghost
+    let mx = hi > lo ? (x - lo) / (hi - lo) : 0; const near1 = mx > .5 ? 1 : 0; if (hi - lo > 2) mx = near1; else { mx = ease(.2, .8, mx); mx += (near1 - mx) * settle; }      // far apart or standing still: one sharp frame, no ghost
     put(0, i, lo); put(1, i, hi); const a = slot.find(s => s.k === i + ':' + lo).t, b = slot.find(s => s.k === i + ':' + hi).t;
     bind(a, b, black); const c = TRAVEL[i], sf = i ? 0 : 1 - ease(c.cut - .2, c.cut, p);
     common(c.fx(p), .4 + .2 * sf, 0, op, sf); gl.uniform1f(U.SQ, 1); gl.uniform1f(U.MX, mx); gl.uniform1f(U.Z, 0); gl.uniform2f(U.F, 0, 0); gl.uniform2f(U.G, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); return true;
@@ -138,6 +139,7 @@ void main(){
     if (!calm) { m[0] += (tx - m[0]) * e; m[1] += (ty - m[1]) * e; }
     foc[0] += (S.focus[0] - foc[0]) * e; foc[1] += (S.focus[1] - foc[1]) * e; foc[2] += (S.fz - foc[2]) * e;
     S.y += (scrollY - S.y) * (calm || S.auto ? 1 : 1 - Math.exp(-dt / 130)); if (Math.abs(scrollY - S.y) < .3) S.y = scrollY;
+    settle += ((S.film || S.auto || Math.abs(scrollY - S.y) > 3 ? 0 : 1) - settle) * (1 - Math.exp(-dt / 120));
     const at = S.film ? { travel:S.film.i, p:S.film.p } : S.where(S.y); S.at = at;
     gl.clearColor(.02, .03, .02, 1); gl.clear(gl.COLOR_BUFFER_BIT); paint(at);
     const here = at.travel ?? at.room; if (rooms[secs[at.room ?? here]?.dataset.room]?.a || at.travel != null) { need(here + 1); need(here - 1); want(here); if (!lite && reel[here]?.got === reel[here]?.total) want(here + 1); }

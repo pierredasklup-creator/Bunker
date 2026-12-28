@@ -1,5 +1,4 @@
 import sys,time,os;from rooms import *
-import os;os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)),"r"),exist_ok=True)
 import rooms
 from kit import _m
 HERE=os.path.dirname(os.path.abspath(__file__))
@@ -42,7 +41,7 @@ def still(n,q=1.):
 sm=lambda a,b,t:(lambda x:x*x*(3-2*x))(max(0,min(1,(t-a)/(b-a))))
 sm5=lambda a,b,t:(lambda x:x*x*x*(x*(x*6-15)+10))(max(0,min(1,(t-a)/(b-a))))
 FPS=24;DUR=7.5
-def film(frames,w=1280,h=720,spp=10,pre='f',th=2):
+def film(frames,w=1024,h=576,spp=6,pre='f',th=2):
     s=build('airlock');cam=s.camera;pv,wh,bars=rooms.door
     glow=[light('AREA',(0,9.6+2.2,1.9),420,(1.,.7,.34),2.6,(0,5,1.7),g='glow'),light('AREA',(0,9.6+.9,1.95),130,(1.,.72,.36),2.6,(0,3,1.9),g='glow')]
     alarms=[o for o in bpy.data.objects if o.name.startswith('L:alarm')]
@@ -63,6 +62,7 @@ def film(frames,w=1280,h=720,spp=10,pre='f',th=2):
         for i,o in enumerate(alarms):o.data.energy=10+48*max(0,math.sin(2*math.pi*(t*.9+i*.5)))**2*sm(0,.5,t)
         out=f'{HERE}/r/{pre}_{f:04d}.jpg'
         if os.path.exists(out):continue
+        open(out,'w').close()
         t0=time.time();render(out);print('##',f,round(time.time()-t0,1),flush=True)
 def plan(q=1.):
     s=reset();K.cut=True;K.ceil=False
@@ -148,7 +148,7 @@ def surface(q=1.):
         box((1.2,5,4.6),(sd*2.9,12.5,2.1),cc,b=.05);box((.5,7,2.2),(sd*3.3,7.5,.8),cc,(math.radians(-7),0,0),b=.05);box((.25,.1,3.4),(sd*2.18,9.97,1.7),hazard(),b=0)
     box((7.2,5.2,1.1),(0,12.4,4.2),cc,b=.06);text('BUNKER 01',.62,(0,9.78,4.2),stencil((.6,.58,.45)))
     box((1.1,.3,3.6),(1.75,10.7,1.8),paint((.055,.085,.045),.7),b=.03);box((1.1,.3,3.6),(-1.75,10.7,1.8),paint((.055,.085,.045),.7),b=.03)
-    box((5,.2,4),(0,14.8,1.8),concrete());light('AREA',(0,11.4,3.5),420,(1,.68,.34),1.4,(0,14.6,1.2));light('AREA',(0,13.8,2.6),260,(1,.68,.34),2.2,(0,6,.2));light('POINT',(0,9.4,3.45),30,(1,.7,.36),.08);beacon((-2.75,9.98,3.0),e=60);beacon((2.75,9.98,3.0),e=60)
+    box((5,.2,4),(0,14.8,1.8),concrete());__import__('seq').splitdoor((0,13.75,0),0,1.0,1.1,False);light('AREA',(0,11.4,3.5),190,(1,.72,.4),1.4,(0,14.6,1.2));light('AREA',(0,13.8,2.6),260,(1,.68,.34),2.2,(0,6,.2));light('POINT',(0,9.4,3.45),30,(1,.7,.36),.08);beacon((-2.75,9.98,3.0),e=60);beacon((2.75,9.98,3.0),e=60)
     # ruins
     rc=concrete((.075,.075,.06))
     for i in range(46):
@@ -170,12 +170,14 @@ def surface(q=1.):
         for i in range(7):box((.08,.08,1.5),(x+rr.uniform(-.1,.1),1+i*1.5,.8),paint((.16,.05,.02),.9),(rr.uniform(-.1,.1),rr.uniform(-.1,.1),0),b=0)
         for z in(.7,1.1,1.45):pipe([(x+rr.uniform(-.06,.06),1+i*1.5,z+rr.uniform(-.06,.06)) for i in range(7)],.012,steel())
     sun=bpy.data.lights.new('sun','SUN');sun.energy=4;sun.color=(1,.6,.3);sun.angle=.06;o=bpy.data.objects.new('sun',sun);s.collection.objects.link(o);o.rotation_euler=(math.radians(-76),0,math.radians(28))
-    camera((-1.1,-3.2,1.55),(.1,12,3.1),24);s.view_settings.exposure=1.25;setup(int(1600*q),int(900*q),int(30 if q==1 else 14));threads(2);render(f'{HERE}/r/{"" if q==1 else "t_"}surface.png')
+    camera((-1.1,-3.2,1.55),(.1,12,3.1),24);s.view_settings.exposure=1.25
+    if q is None:return s
+    setup(int(1600*q),int(900*q),int(30 if q==1 else 14));threads(2);render(f'{HERE}/r/{"" if q==1 else "t_"}surface.png')
     if q==1:depth(f'{HERE}/r/surface_d.png',3,110)
 if __name__=='__main__':
     a=sys.argv[1:]
     if a[0]=='still':[still(n,float(a[1])) for n in a[2:]]
-    elif a[0]=='film':film([int(x) for x in a[2:]] if a[1]=='t' else (range(int(a[2]),int(FPS*DUR)+1,int(a[1])) if int(a[1])>0 else range(int(FPS*DUR),-1,int(a[1]))),**({'w':800,'h':450,'spp':10,'pre':'tf'} if a[1]=='t' else {}))
+    elif a[0]=='film':film([int(x) for x in a[2:]] if a[1]=='t' else (range(int(a[2]),int(FPS*DUR)+1,int(a[1])) if int(a[1])>0 else range(int(FPS*DUR),74,int(a[1]))),**({'w':800,'h':450,'spp':10,'pre':'tf'} if a[1]=='t' else {}))
     elif a[0] in('plan','blast','surface'):globals()[a[0]](float(a[1]))
     elif a[0]=='asset':[asset(k,range(int(a[1]),int(a[2]))) for k in a[3:]]
     elif a[0]=='at':[asset(k,(0,3),300,14,'at') for k in a[1:]]

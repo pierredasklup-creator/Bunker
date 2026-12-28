@@ -2,7 +2,9 @@ Scene source for the renders in `../assets`. Needs Python 3.13 and `pip install 
 
     python scr.py                       # screen, blueprint and page textures
     python shots.py still 1 airlock     # one room: colour, depth and alarm passes (airlock reward lab desk records manual)
-    python shots.py surface 1           # also: plan 1, blast 1
+    python shots.py surface 1           # also: plan 1
     python shots.py asset 0 32 gold silver usdt
     python shots.py film 1 0            # 181 vault frames; safe to stop and resume
-    python post.py stills film          # grade, pack and encode into ../assets (needs ffmpeg)
+    python seq.py surface_out airlock_in reward_out lab_in lab_out desk_in desk_out records_in records_out manual_in
+    python mid.py surface_out reward_out ...   # in-between frames where the camera moves fast (motion.json)
+    python post.py stills walks         # grade and pack into ../assets and ../assets/walk

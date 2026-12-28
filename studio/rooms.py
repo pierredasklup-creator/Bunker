@@ -75,6 +75,8 @@ def reward(full=True,D=8,plinth=True):
     g=[('gold',-3.55,math.pi/2),('silver',3.55,-math.pi/2)]
     for kind,x,rz in g:
         for y in(1.6,3.7,5.8):
+            if kind=='silver' and y==1.6 and not K.cut:continue
+            if kind=='silver' and y==3.7 and not K.cut:y=3.88
             e=shelf((x,y,0),rz,1.9,.6,1.9 if K.cut else 2.45,4)
             HH=1.9 if K.cut else 2.45
             for lv in range(4):
@@ -201,7 +203,7 @@ def desk(D=7):
     for a in range(5):pipe([(cx,cy,.12),(cx+.32*math.cos(a*1.257),cy+.32*math.sin(a*1.257),.05)],.02,sm)
     box((.5,.5,.1),(cx,cy,.5),le,(0,0,.4),b=.04,seg=4);box((.46,.08,.55),(cx+.1,cy-.25,.88),le,(-.15,0,.4),b=.035,seg=4)
     text('LAUNCH DESK',.2,(0,D-.012,3.18),stencil()) if not K.cut else None
-    crate((-3.35,2.4,0),rz=1.5);crate((-3.35,2.4,.42),(.6,.42,.3),rz=1.7);crate((3.4,1.8,0),rz=1.5)
+    crate((-3.35,2.4,0),rz=1.5);crate((-3.35,2.4,.42),(.6,.42,.3),rz=1.7);crate((3.4,1.8,0),rz=1.5) if K.cut else None
     striplight((-2.3,2.4,H-.33),1.5,W8,24);striplight((2.3,2.4,H-.33),1.5,W8,24)
     if not K.cut:
         light('AREA',(0,D-.95,2.),16,(.45,1.,.55),6,(0,3.5,.8),2);light('SPOT',(0,3.3,H-.3),50,WARM,.06,(0,y,.8),spot=75)
@@ -224,7 +226,7 @@ def records(D=7):
         for j in range(5):box((.76,.014,.012),(0,-.37,.25+j*.1),steel(),par=k,b=0)
     for i in range(7):
         if i!=3 or 1:rack((i-3)*1.0,D-.42,0)
-    for y in(2.4,3.4,4.4,5.4):rack(-3.55,y,math.pi/2);rack(3.55,y,-math.pi/2)
+    for y in(2.4,3.4,4.4,5.4):rack(-3.55,y,math.pi/2);(rack(3.55,y,-math.pi/2) if K.cut or y>3 else None)
     # terminal desk
     bench(0,3.7,2.6,.95,.8,paint((.06,.085,.05),.5));box((.7,.8,.76),(-.9,3.7,.38),paint((.06,.085,.05),.5),b=.015);box((.7,.8,.76),(.9,3.7,.38),paint((.06,.085,.05),.5),b=.015)
     for s in(-1,1):

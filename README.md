@@ -15,7 +15,8 @@ environment variable in Vercel if set, and otherwise the rate-limited public Sol
 ## How it is made
 
 - `assets/` holds path-traced renders (Blender Cycles). Each room is a still, a depth map and a separate alarm-light pass.
-- `js/stage.js` combines them in one WebGL canvas: parallax, camera moves, torch, fog, dust and pulsing alarms.
-- `js/app.js` runs navigation, the vault film, floor plan, turntables, terminal and guided tour.
+- `assets/walk/` holds the camera moves between rooms as numbered frames. Scrolling scrubs them.
+- `js/stage.js` draws one WebGL canvas: a live, relit still while you stand in a room, walk frames while you move.
+- `js/app.js` runs navigation, scroll glides, the vault replay, floor plan, turntables, terminal and guided tour.
 - `js/rooms.js` holds the copy, including the FAQ. `js/sound.js` synthesises all audio.
 - `studio/` holds the scene source for re-rendering. It is not deployed.
