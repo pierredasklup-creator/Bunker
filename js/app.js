@@ -38,10 +38,17 @@ ROOMS.forEach(r => { const b = el('button', { type:'button' }, el('span', { text
 pick(ROOMS[1]); $('#enter').onclick = () => go(picked.id);
 
 /* ---------- reward basket: rendered turntables, 32 angles in an 8x4 sheet */
+function tokenRow(a) {                                            // the reward asset's own address, never the $BUNKER contract
+  const m = C.rewardMints[a.id], row = el('div', { className:'alloc mint' }, a.name + ' token address'); if (!m) { row.append(val(null)); return row; }
+  const b = el('button', { type:'button', textContent:'Copy' }); b.setAttribute('aria-label', `Copy ${a.name} token address`);
+  b.onclick = async () => { try { await navigator.clipboard.writeText(m); b.textContent = 'Copied'; } catch { b.textContent = 'Copy failed'; } setTimeout(() => b.textContent = 'Copy', 1800); };
+  const link = el('a', { href:'https://explorer.solana.com/address/' + m, target:'_blank', rel:'noopener', textContent:m.slice(0, 5) + '…' + m.slice(-5), title:m });
+  row.append(el('span', {}, link, b), el('small', { textContent:`This is ${a.name} itself, not $BUNKER.` })); return row;
+}
 ASSETS.forEach((a, i) => {
   const spin = el('div', { className:'spin', tabIndex:0, role:'slider', ariaLabel:`Rotate ${a.name}` }); spin.style.backgroundImage = `url(assets/${a.id}.webp?v=2)`;
   spin.setAttribute('aria-valuemin', 0); spin.setAttribute('aria-valuemax', 31);
-  const card = el('article', { className:'card ' + a.id }, spin, el('h3', { textContent:a.name }), el('p', { textContent:a.line }), el('div', { className:'alloc' }, 'Allocation', val(C.allocation[a.id])));
+  const card = el('article', { className:'card ' + a.id }, spin, el('h3', { textContent:a.name }), el('p', { textContent:a.line }), el('div', { className:'alloc' }, 'Allocation', val(C.allocation[a.id])), tokenRow(a));
   $('#cards').append(card);
   let f = i * 3 + 3, v = .05, drag = null, seen = false;
   const draw = () => { const k = ((Math.round(f) % 32) + 32) % 32; spin.style.backgroundPosition = `${(k % 8) / 7 * 100}% ${(k >> 3) / 3 * 100}%`; spin.setAttribute('aria-valuenow', k); }; draw();
@@ -54,7 +61,7 @@ ASSETS.forEach((a, i) => {
   spin.onkeydown = e => { const d = { ArrowRight:1, ArrowLeft:-1 }[e.key]; if (d) { e.preventDefault(); f = Math.round(f) + d; v = 0; draw(); } };
 });
 const rows = (box, list) => list.forEach(([k, v]) => box.append(el('div', {}, el('dt', { textContent:k }), el('dd', {}, typeof v === 'object' && v ? v : val(v)))));
-rows($('#manifest'), [['Distribution schedule', C.schedule], ['Metal reward format', C.format], ['Who qualifies', C.eligibility]]);
+rows($('#manifest'), [['Distribution schedule', C.schedule], ['Metal reward format', C.format], ['Who qualifies', C.eligibility], ['Minimum holding', C.minimum]]);
 
 /* ---------- concept lab: choosing a specimen moves the camera */
 function spec(a, quiet) {

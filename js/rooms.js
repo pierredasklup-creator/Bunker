@@ -13,7 +13,9 @@ const ASSETS = [
   { id:'silver', name:'Silver', line:'Money and raw material at once. Industry uses it up; stackers put it away.', why:'Silver is both a precious metal and an industrial one, so its price answers to different forces than gold.', risk:'It usually swings more sharply than gold, in both directions.', focus:[.29,.04] }
 ];
 const FAQ = [
-  ['What is $BUNKER?', 'A Solana reward token with a survival theme. The concept is a reward basket made of three assets: gold, silver and USDT.'],
+  ['What is $BUNKER?', 'A Solana reward token with a survival theme. People who hold it receive rewards in three assets: gold, silver and USDT.'],
+  ['How do I qualify for rewards?', 'By holding $BUNKER. The minimum holding, the schedule and the size of the rewards are still pending.'],
+  ['Which USDT is used for rewards?', 'USDT on Solana, token address Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB. That is the address of USDT itself. It is not the $BUNKER contract, and nobody should ask you to send anything to it.'],
   ['When does it launch?', 'Pending. The date will be posted on the Launch Desk once it is confirmed.'],
   ['What is the contract address?', 'Pending. Only trust the address shown on the Launch Desk. Anyone offering you a $BUNKER address before it appears there is not to be believed.'],
   ['How are rewards split between the three assets?', 'Pending. No percentages, amounts or schedule have been confirmed, so none are shown.'],

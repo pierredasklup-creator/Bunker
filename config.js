@@ -8,8 +8,13 @@ const BUNKER = {
   decimals: null,      // e.g. "6"
   venue: null,         // e.g. "Raydium"
   allocation: { gold: null, silver: null, usdt: null }, // e.g. "40%"
+  rewardMints: {       // token addresses of the reward assets themselves, NOT the $BUNKER contract (that is mint, above)
+    gold: null, silver: null,
+    usdt: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB" // USDT on Solana
+  },
   schedule: null,      // how often rewards go out
   format: null,        // how gold and silver rewards are delivered
-  eligibility: null    // e.g. minimum holding
+  eligibility: "$BUNKER holders",
+  minimum: null        // smallest holding that qualifies, e.g. "10,000 $BUNKER"
 };
 if (typeof window !== 'undefined') window.BUNKER = BUNKER; else module.exports = BUNKER; // shared with api/holdings.js
