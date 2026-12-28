@@ -162,3 +162,6 @@ footer{display:grid;grid-template-columns:1.3fr 1fr;gap:16px 48px;font-size:16px
 @media(max-width:820px){#spec{min-height:9.5em}.tall>.wrap{min-height:0}.head{margin-bottom:38vh}#plan .head{margin-bottom:22px}#manual .wrap{padding-top:44vh}}
 #surface::after{z-index:0}#surface .wrap{z-index:1}
 @media(max-width:820px){#lab .wrap{padding-top:54vh}}
+.room .head{position:relative;isolation:isolate}
+.room .head::before{content:"";position:absolute;z-index:-1;inset:-70px -150px;background:radial-gradient(50% 50% at 50% 50%,#070a06e0 35%,#070a0690 65%,#070a0600)}
+.room{overflow-x:clip}

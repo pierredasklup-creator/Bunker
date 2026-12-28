@@ -7,7 +7,7 @@ const Stage = (() => {
   const secs = [...document.querySelectorAll('.room')];
   const FX = { airlock:.655, reward:.5, lab:.5, desk:.5, records:.5, manual:.5, surface:.5 };
   const FOG = { airlock:.55, reward:.3, lab:.55, desk:.45, records:.5, manual:.4, surface:.9 };
-  const S = { live:1, boost:0, focus:[0,.02], fz:.34 };        // live 0 = locked to camera (film hand-over)
+  const S = { live:1, boost:0, focus:[0,.02], fz:.26 };        // live 0 = locked to camera (film hand-over)
   if (!gl) { document.documentElement.classList.add('nogl'); secs.forEach(s => s.style.backgroundImage = `url(assets/${s.dataset.room}.webp)`); return S; }
 
   const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}';
@@ -23,7 +23,7 @@ void main(){
   float room=(1.-min(ar/ia,1.))*.5;u.x+=clamp(FX-.5,-room,room);
   vec2 s=u*(1.-.05*LV);
   vec2 q=s;vec2 off=M*vec2(.018,.012)*LV;
-  for(int i=0;i<5;i++){float d=texture2D(D,vec2(q.x,q.y)+.5).r;float k=1./(1.+Z*(.25+d*1.1));q=F+(s-G)*k-off*(d-.45);}
+  for(int i=0;i<5;i++){float d=texture2D(D,vec2(q.x,q.y)+.5).r;float k=1./(1.+Z*(.6+d*.45));q=F+(s-G)*k-off*(d-.45);}
   q=clamp(q,-.499,.499);vec2 t=q+.5;float d=texture2D(D,t).r;
   vec3 a=pow(texture2D(A,t).rgb,vec3(2.2)),b=pow(texture2D(B,t).rgb,vec3(2.2));
   float fl=1.-.16*LV*step(.965,n(vec2(T*7.,FX*9.)))*step(.5,n(vec2(T*31.,2.)));
