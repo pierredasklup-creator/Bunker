@@ -7,4 +7,5 @@ Scene source for the renders in `../assets`. Needs Python 3.13 and `pip install 
     python shots.py film 1 0            # 181 vault frames; safe to stop and resume
     python seq.py surface_out airlock_in reward_out lab_in lab_out desk_in desk_out records_in records_out manual_in
     python mid.py surface_out reward_out ...   # in-between frames where the camera moves fast (motion.json)
-    python post.py stills walks         # grade and pack into ../assets and ../assets/walk
+    python post.py stills               # grade and pack into ../assets
+    python mov.py 0 1 2 3 4 5           # encode the clips into ../assets/film (needs ffmpeg)

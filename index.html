@@ -17,8 +17,10 @@
 <link rel="stylesheet" href="css/bunker.css">
 </head>
 <body>
-<a class="skip" href="#plan">Skip to the floor plan</a>
-<canvas id="stage" aria-hidden="true"></canvas>
+<a class="skip" href="#plan">Open the floor plan</a>
+<div id="stage" aria-hidden="true"><canvas id="dust"></canvas></div>
+<div id="load" role="status">Opening the door</div>
+<button id="skipClip" class="ghost">Skip</button>
 
 <header>
   <a class="brand" href="#surface">$BUNKER</a>
@@ -40,26 +42,23 @@
       <button id="enterBunker" class="lever">Enter the bunker</button>
       <button id="tour1" class="ghost">Guided tour</button>
     </div>
-    <span class="hint">Or scroll to walk in</span>
+    <span class="hint">Or scroll down to walk in</span>
   </div>
 </section>
-<div class="travel" data-t="0"></div>
-
-<section id="airlock" class="room" data-room="airlock">
-  <div class="wrap" id="plan">
-    <div class="plate planplate">
-      <div class="head"><h2>Bunker floor plan</h2><p>Six rooms, cut open from above. Pick one to switch its lights on, then walk in.</p></div>
-      <div class="planbox">
-        <div class="map" id="map"><img src="assets/plan.webp?v=2" width="1800" height="1238" alt="Overhead cutaway of the bunker: Airlock, Reward Vault and Concept Lab along the top; Field Manual, Records Terminal and Launch Desk along the bottom."><img class="lit" src="assets/plan.webp?v=2" alt="" aria-hidden="true"></div>
-        <aside id="info" aria-live="polite"><h3></h3><p></p><button class="lever" id="enter">Enter room</button></aside>
-      </div>
+<section id="airlock" class="room hero" data-room="airlock" hidden>
+  <div class="shade"></div>
+  <div class="wrap title">
+    <h2>Airlock</h2>
+    <p>One steel door between you and the gold, silver and USDT.</p>
+    <div class="row">
+      <button id="open" class="lever">Open the vault</button>
+      <a class="ghost" href="#plan">Floor plan</a>
     </div>
+    <span class="hint">Or keep scrolling to open it</span>
   </div>
-  <div class="cta"><button id="open" class="lever">Open the vault</button></div>
 </section>
-<div class="travel long" data-t="1"></div>
 
-<section id="vault" class="room" data-room="reward">
+<section id="vault" class="room" data-room="reward" hidden>
   <div class="wrap">
     <div class="head"><h2>Reward Vault</h2><p>The reward basket holds three assets. Drag any of them to turn it in the light.</p><button id="replay" class="ghost">Replay the vault opening</button></div>
     <div class="cards" id="cards"></div>
@@ -67,9 +66,7 @@
   </div>
 </section>
 
-<div class="travel" data-t="2"></div>
-
-<section id="lab" class="room" data-room="lab">
+<section id="lab" class="room" data-room="lab" hidden>
   <div class="wrap">
     <div class="plate concept">
       <h2>Concept Lab</h2>
@@ -80,9 +77,7 @@
   </div>
 </section>
 
-<div class="travel" data-t="3"></div>
-
-<section id="desk" class="room" data-room="desk">
+<section id="desk" class="room" data-room="desk" hidden>
   <div class="wrap">
     <div class="head"><h2>Launch Desk</h2><p>Live status of the token. Anything not confirmed is marked pending, and stays that way until it is final.</p></div>
     <div class="deskgrid">
@@ -98,9 +93,7 @@
   </div>
 </section>
 
-<div class="travel" data-t="4"></div>
-
-<section id="records" class="room" data-room="records">
+<section id="records" class="room" data-room="records" hidden>
   <div class="wrap">
     <div class="crt">
       <h2>Records Terminal</h2>
@@ -115,9 +108,7 @@ Never enter a seed phrase or private key here, or on any site.</pre>
   </div>
 </section>
 
-<div class="travel" data-t="5"></div>
-
-<section id="manual" class="room" data-room="manual">
+<section id="manual" class="room" data-room="manual" hidden>
   <div class="wrap">
     <article class="paper">
       <div class="cover"><h2>Field Manual</h2><p>Questions from the airlock, answered plainly.</p><svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="36"/><circle cx="60" cy="60" r="12"/><path d="M60 48V24M60 72v24M48 60H24M72 60h24M51 51 35 35M69 69l16 16M69 51l16-16M51 69 35 85"/></g></svg></div>
@@ -132,13 +123,22 @@ Never enter a seed phrase or private key here, or on any site.</pre>
 
 </main>
 
+<dialog id="plan" aria-labelledby="planT">
+  <div class="plate planplate">
+    <div class="head"><h2 id="planT">Bunker floor plan</h2><p>Six rooms, cut open from above. Pick one, then walk in.</p><button id="planX" class="ghost" type="button">Close</button></div>
+    <div class="planbox">
+      <div class="map" id="map"><img src="assets/plan.webp?v=2" loading="lazy" width="1800" height="1238" alt="Overhead cutaway of the bunker: Airlock, Reward Vault and Concept Lab along the top; Field Manual, Records Terminal and Launch Desk along the bottom."><img class="lit" src="assets/plan.webp?v=2" loading="lazy" alt="" aria-hidden="true"></div>
+      <aside id="info" aria-live="polite"><h3></h3><p></p><button class="lever" id="enter">Enter room</button></aside>
+    </div>
+  </div>
+</dialog>
+
 <div id="tour" role="region" aria-label="Guided tour" hidden>
   <div class="bar"><i></i></div>
   <strong></strong><p aria-live="polite"></p>
   <div class="row"><button data-t="prev">Back</button><button data-t="pause">Pause</button><button data-t="next">Next room</button><button data-t="exit">Leave tour</button></div>
 </div>
 <script src="config.js"></script>
-<script src="assets/walk/frames.js"></script>
 <script src="js/rooms.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/sound.js"></script>
