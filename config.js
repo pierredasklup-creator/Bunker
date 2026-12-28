@@ -1,7 +1,8 @@
 /* $BUNKER: the only file to edit when token details are confirmed.
    Leave a value as null and the site shows it as "Pending". */
 const BUNKER = {
-  mint: null,          // SPL token mint address, e.g. "AbC...xyz". Turns on Copy, the Explorer link and holdings lookup.
+  x: null,             // X (Twitter) profile, e.g. "https://x.com/yourhandle" or "@yourhandle". Shown in the bar at the top.
+  mint: null,          // SPL token mint address, e.g. "AbC...xyz". Shown in the top bar. Turns on Copy, the Explorer link and holdings lookup.
   supply: null,        // e.g. "1,000,000,000"
   launch: null,        // e.g. "14 March 2027, 18:00 UTC"
   decimals: null,      // e.g. "6"

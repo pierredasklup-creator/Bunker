@@ -69,6 +69,13 @@ spec(ASSETS[0], true);
 $('#ca').append(C.mint ? el('span', { textContent:C.mint }) : val(null)); $('#copy').disabled = !C.mint;
 $('#explorer').href = C.mint ? `https://explorer.solana.com/address/${encodeURIComponent(C.mint)}` : 'https://explorer.solana.com/';
 $('#caNote').textContent = C.mint ? 'Always compare the full address before you trade.' : 'No address has been published. The Explorer button opens the Solana Explorer home page until one is.';
+/* bar at the top: contract address and X, both straight from config.js */
+const short = m => innerWidth < 900 ? m.slice(0, 5) + '…' + m.slice(-5) : m;
+$('#topCa').append(C.mint ? el('span', { className:'ok', textContent:short(C.mint), title:C.mint }) : val(null)); if (innerWidth < 600) $('#strip .lab').textContent = 'Contract';
+const topCopy = $('#topCopy'); topCopy.hidden = !C.mint; topCopy.onclick = async () => { try { await navigator.clipboard.writeText(C.mint); topCopy.textContent = 'Copied'; setTimeout(() => topCopy.textContent = 'Copy', 1800); } catch { go('desk'); } };
+const handle = /^(?:https?:\/\/(?:www\.)?(?:x|twitter)\.com\/|@)?(\w{1,15})\/?$/i.exec((C.x || '').trim())?.[1], glyph = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 2.3h3.4l-7.4 8.4 8.7 11.5h-6.8l-5.3-7-6.1 7H1.2l7.9-9L.8 2.3h7l4.8 6.4zm-1.2 17.9h1.9L6.9 4.2h-2z"/></svg>';
+$('#topX').innerHTML = glyph; if (handle) { const a = el('a', { href:'https://x.com/' + handle, target:'_blank', rel:'noopener' }); a.innerHTML = glyph; a.append('@' + handle); a.setAttribute('aria-label', `$BUNKER on X, @${handle}`); $('#topX').replaceChildren(a); } else { $('#topX').setAttribute('aria-label', 'X account pending'); $('#topX').append(val(null)); }
+
 $('#copy').onclick = async e => { try { await navigator.clipboard.writeText(C.mint); e.target.textContent = 'Copied'; } catch { getSelection().selectAllChildren($('#ca')); e.target.textContent = 'Press Ctrl+C'; } setTimeout(() => e.target.textContent = 'Copy address', 1800); };
 rows($('#readout'), [['Ticker', '$BUNKER'], ['Network', 'Solana'], ['Total supply', C.supply], ['Decimals', C.decimals], ['Launch date', C.launch], ['Trading venue', C.venue]]);
 const done = [['Reward concept: gold, silver and USDT', true], ['Contract address published', C.mint], ['Reward allocations confirmed', Object.values(C.allocation).every(Boolean)], ['Launch date confirmed', C.launch], ['Distribution schedule confirmed', C.schedule]];

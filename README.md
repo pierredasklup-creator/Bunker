@@ -6,7 +6,7 @@ A static site with no build step. Serve the folder, or push to `main` and Vercel
 
 ## When token details are confirmed
 
-Edit `config.js` only. Any value left as `null` shows as **Pending** across the site. Setting `mint` turns on the
+Edit `config.js` only. `x` (X profile) and `mint` (contract address) also fill the bar at the top of every page. Any value left as `null` shows as **Pending** across the site. Setting `mint` turns on the
 Copy button, the Solana Explorer link and the balance lookup in the Records Terminal.
 
 The balance lookup runs in `api/holdings.js`, so no RPC key ever reaches the browser. It uses the `SOLANA_RPC_URL`
