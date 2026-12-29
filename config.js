@@ -10,11 +10,12 @@ const BUNKER = {
   venue: null,         // e.g. "Raydium"
   allocation: { gold: null, silver: null, usdt: null }, // e.g. "40%"
   rewardMints: {       // token addresses of the reward assets themselves, NOT the $BUNKER contract (that is mint, above)
-    gold: null, silver: null,
+    gold: "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",   // GLDx, Gold xStock
+    silver: "XsxAd6okt8y1RRK6gNg7iJaqiWNiq5Md5EDf3ZrF2dm", // SLVx, iShares Silver Trust xStock
     usdt: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB" // USDT on Solana
   },
   schedule: null,      // how often rewards go out
-  format: null,        // how gold and silver rewards are delivered
+  format: "Tokens on Solana",        // how gold and silver rewards are delivered
   eligibility: "$BUNKER holders",
   minimum: null        // smallest holding that qualifies, e.g. "10,000 $BUNKER"
 };
