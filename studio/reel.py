@@ -55,7 +55,7 @@ def near(k,i):
     return near('gold',i)
 def spr(k,ph):return img(near(k,int(ph)%48))
 SO=skia.SamplingOptions(skia.FilterMode.kLinear,skia.MipmapMode.kLinear)
-CF={k:skia.ColorFilters.Matrix([a,0,0,0,b, 0,a2,0,0,b, 0,0,a3,0,b, 0,0,0,1,0]) for k,(a,a2,a3,b) in dict(gold=(1.55,1.45,1.05,-.06),silver=(1.42,1.45,1.5,-.10),usdt=(1.05,1.12,1.1,-.02)).items()}
+CF={k:skia.ColorFilters.Matrix([a,0,0,0,b, 0,a2,0,0,b, 0,0,a3,0,b, 0,0,0,1,0]) for k,(a,a2,a3,b) in dict(gold=(1.55,1.45,1.05,-.06),silver=(1.20,1.23,1.28,-.09),usdt=(1.05,1.12,1.1,-.02)).items()}
 def sprite(c,k,ph,x,y,s,rot=0,a=1.,shadow=0,tint=None):
     c.save();c.translate(x,y);c.rotate(rot);c.scale(s/640,s/640);q=skia.Paint(AntiAlias=True);q.setAlphaf(cl(a));q.setColorFilter(CF[k])
     if shadow:q.setImageFilter(skia.ImageFilters.DropShadow(0,shadow,shadow*.8,shadow*.8,col((0,0,0),.5)))
@@ -117,7 +117,7 @@ def s_hook(c,t):
         c.restore()
     # WW3
     if t<48:
-        s=lerp(1.75,1.,out(seg(t,-3.5,5),3));cy=lerp(H/2,hz-300,pull);h=lerp(530,330,pull)*s
+        s=lerp(1.75,1.,out(seg(t,-3.5,5),3));cy=lerp(H/2,hz-300,pull);h=lerp(485,330,pull)*s
         def L(i,n):
             j=(t-12)
             if 0<=j<6:return ((-1)**i*46*(1-j/6),(i-1)*70*(1-j/6),1,1+.25*(1-j/6),(i-1)*5*(1-j/6))
@@ -153,7 +153,7 @@ def s_hook(c,t):
 def s_tunnel(c,t):
     u=t-96;c.save();shake(c,t,(96,120,144),20)
     pal=[(DEEP,RED),(OLIVE,MOSS),(INK,HAZ),(INK,OLIVE)];k=u/24;i=min(3,int(k));fr=out(seg(k-i,0,.3),2);A,B=[mixc(pal[max(0,i-1)][q],pal[i][q],fr) for q in(0,1)]
-    c.drawColor(col(A));mor=io(seg(u,70,92));v=u*.115+ (u/60)**2*1.4;R0=1.72
+    c.drawColor(col(A));mor=io(seg(u,70,92));v=u*.115+(u/60)**2*1.4+4.2*inn(seg(u,80,96),2.6);R0=1.72
     rot=-90+u*.9+14*math.sin(u*.05);cx=W/2+110*math.sin(u*.075)*(1-mor);cy=H/2+70*math.cos(u*.06)*(1-mor)
     n0=math.floor(v);
     for j in range(-3,10):
@@ -163,6 +163,8 @@ def s_tunnel(c,t):
         c.drawPath(poly(6,r,x,y,rot+idx*5,mor),P(cc));c.drawPath(poly(6,r,x,y,rot+idx*5,mor),P(mixc(cc,BONE,.35),.7,stroke=max(1,r*.012)))
         if idx%2 and r>60:
             for q in range(6):a=math.radians(rot+idx*5+q*60);c.drawCircle(x+r*.86*math.cos(a),y+r*.86*math.sin(a),r*.022,P(BONE,.8*sh))
+    g=inn(seg(u,83,96),2.6)
+    if g>0:c.drawCircle(cx,cy,g*1250,P(HAZ,.9,blur=6+50*g));c.drawCircle(cx,cy,g*900,P((255,214,120),.8,blur=6+60*g))
     for a,w,cc in((96,'STOCK',BONE),(120,'YOUR',INK if 0 else BONE),(144,'BUNKER',HAZ)):
         d=t-a;L=24 if w!='BUNKER' else 40
         if 0<=d<L:
@@ -173,7 +175,7 @@ def s_tunnel(c,t):
     c.restore()
 # =================================================================== 3. the vault  192-288
 def s_vault(c,t):
-    i=int(t)-192;c.save();shake(c,t,(192,216,222,228,240),17);z=1.02+(.05*seg(t,192,216) if t<216 else 0)
+    i=int(t)-192;c.save();shake(c,t,(192,216,222,228,240),17);z=1.055+(.05*seg(t,192,216) if t<216 else 0)
     c.translate(W/2,H/2);c.scale(z,z);c.drawImageRect(img(f'{WD}/p/vault{min(95,max(0,i)):03d}.png'),skia.Rect.MakeXYWH(-W/2,-H/2,W,H),skia.SamplingOptions(skia.CubicResampler.Mitchell()));c.restore()
     for h in(216,222,228):
         if t>=h:
@@ -207,8 +209,9 @@ def s_gold(c,t):
         for a in range(-3,4):
             for b in range(-2,3):
                 if a==b==0 and g>0:continue
-                d=abs(a)+abs(b);e=back(seg(v,d*1.8,8+d*1.8),1.5);x=W/2+(a*380+(b%2)*190)*(1-g);y=H/2+b*285*(1-g)-(1-e)*900
-                if e>0:sprite(c,'gold',u*1.6+a*5+b*7,x,y,430*(1-g*.6),shadow=16)
+                d=abs(a)+abs(b);e=back(seg(v,d*1.8-2,6+d*1.8),1.5);x=W/2+(a*380+(b%2)*190)*(1-g);y=H/2+b*285*(1-g)-(1-e)*900
+                if a==b==0:sprite(c,'gold',u*1.6+2,W/2,H/2,lerp(1300,430,out(seg(v,-1,9),3)),rot=lerp(20,0,out(seg(v,0,9))),shadow=20)
+                elif e>0:sprite(c,'gold',u*1.6+a*5+b*7,x,y,430*(1-g*.6),shadow=16)
         c.restore()
         if g>0:sprite(c,'gold',u*1.6+2,W/2,H/2,lerp(430,1500,inn(seg(v,30,48),2)),rot=lerp(0,-6,g),shadow=30)
     c.restore()
@@ -239,6 +242,12 @@ def s_silver(c,t):
                 e=inn(seg(d,-5,0),2);x=W/2+(q-(2-row)/2)*560+0;y=H/2+330-row*300-(1-e)*1000-tip*(500+row*300);sq=1-.10*math.exp(-max(0,d)/2.)*(d>=0);c.save();c.translate(x-tip*2600,y);c.rotate(-tip*160);c.scale(2-sq,sq);sprite(c,'silver',7,0,0,760,rot=18,shadow=22);c.restore()
         c.restore()
     c.restore()
+def wave(c,t,u):
+    v=t-504;c.drawColor(col(TDK));c.save();cam(c,1.08+.2*math.exp(-v/4),r=-7+v*.35);pr=[]
+    for k in range(44):
+        s=(k*.42-v*.17-3);z=.55+.45*math.sin(s*.8+1.2);x=W/2+(k-22)*96-(v*26)%96;y=H/2+310*math.sin(s*.62+k*.11);pr.append((z,k,x,y))
+    for z,k,x,y in sorted(pr):sprite(c,'usdt',k*3+u*1.8,x,y,lerp(190,640,z),shadow=10 if z>.6 else 0)
+    c.restore()
 def s_usdt(c,t):
     u=t-480;c.save();shake(c,t,(480,504,528),22)
     if t<504:
@@ -247,19 +256,15 @@ def s_usdt(c,t):
         text(c,'USDT',W/2,H/2,width=1780,p=P(BONE),fn=lambda i,n:(lerp(-1500,0,out(seg(u,i*1.4-2,i*1.4+7),3)),0,1,1,lerp(-200,0,out(seg(u,i*1.4-2,i*1.4+7),3))))
         q=out(seg(u,-1,12),3);sprite(c,'usdt',u*1.6+30,lerp(-700,W/2,q),H/2+15,lerp(1150,960,q),rot=lerp(-420,0,q),shadow=34);label(c,t,480,3,BONE)
     elif t<528:
-        v=t-504;c.drawColor(col(TDK));c.save();cam(c,1.08+.2*math.exp(-v/4),r=-7+v*.35);pr=[]
-        for k in range(44):
-            s=(k*.42-v*.17-3);z=.55+.45*math.sin(s*.8+1.2);x=W/2+(k-22)*96-(v*26)%96;y=H/2+310*math.sin(s*.62+k*.11);pr.append((z,k,x,y))
-        for z,k,x,y in sorted(pr):sprite(c,'usdt',k*3+u*1.8,x,y,lerp(190,640,z),shadow=10 if z>.6 else 0)
-        c.restore();text(c,'DOLLAR-PEGGED',W/2,H/2,width=1720,p=P(BONE),fn=lambda i,n:(0,0,1,out(seg(v,i*.6,i*.6+5)),0,1)) if 0 else None
+        wave(c,t,u)
     else:                                                                # all three, locked in step, then the coin swallows the lens
-        v=t-528;z=inn(seg(v,34,48),3);q=[(GOLD,'gold',INK,'GOLD'),(TEAL,'usdt',BONE,'USDT'),(SILV,'silver',INK,'SILVER')]
+        v=t-528;z=inn(seg(v,34,48),3);wave(c,t,u);q=[(GOLD,'gold',INK,'GOLD'),(TEAL,'usdt',BONE,'USDT'),(SILV,'silver',INK,'SILVER')]
         for k,(b,n,tc,w) in enumerate(q):
             e=out(seg(v,k*3-1,k*3+8),3);x=k*640-z*1500*(1-k)*-1 if 0 else k*640+(k-1)*z*900;c.save();sl=130;p=skia.Path();y0=(1-e)*(-1)**k*1300
             p.moveTo(x+(sl/2 if k else -300),y0-20);p.lineTo(x+640+(sl/2 if k<2 else 400),y0-20);p.lineTo(x+640-(sl/2 if k<2 else -400),y0+H+20);p.lineTo(x-(sl/2 if k else 300),y0+H+20);p.close();c.clipPath(p,True);c.drawColor(col(b))
             if k==1 and z>0:p2=0
-            text(c,w,x+320,y0+H-150,h=112,p=P(tc));sprite(c,n,u*1.6+12,x+320,y0+H/2-90,620+20*math.sin(v*.26),rot=0,shadow=24);c.restore()
-        if z>0:sprite(c,'usdt',12,W/2,H/2-90*(1-z),620+z*7000);c.drawPaint(P(TDK,seg(v,42,48)))
+            text(c,w,x+320,y0+H-150,h=112,p=P(tc));sprite(c,n,21+(min(v,34)-34)*1.6 if n=='usdt' else u*1.6+12,x+320,y0+H/2-90,620+20*math.sin(v*.26),rot=0,shadow=24);c.restore()
+        if z>0:sprite(c,'usdt',21,W/2,H/2-90*(1-z),620+z*7000);c.drawPaint(P(TDK,seg(v,42,48)))
     c.restore()
 # =================================================================== 5. every transaction fills the vault  576-720
 RR=random.Random(11);PK=[(RR.uniform(0,1),RR.choice(range(12)),RR.uniform(.7,1.5),RR.choice((GOLD,SILV,(60,220,165)))) for _ in range(190)]
@@ -331,12 +336,12 @@ def s_hold(c,t):
     else:
         v=t-768;shake(c,t,(768,780,792,804),14);c.drawColor(col(INK));c.save();cam(c,1.0+.05*seg(v,0,48));cw,ch=W/8,H/4
         for i,(a,b) in enumerate(CELL):
-            d=v-i*1.12
+            d=v+4-i*1.2
             if d<0:continue
             k=(a+b*2)%3;e=back(seg(d,0,6),2.2);x,y=(a+.5)*cw,(b+.5)*ch;cc=(GOLD,SILV,TEAL)[k];c.save();c.clipRect(skia.Rect.MakeXYWH(a*cw+3,b*ch+3,cw-6,ch-6));c.save();c.translate(x,y);c.scale(e,e);c.drawRect(skia.Rect.MakeXYWH(-cw/2,-ch/2,cw,ch),P(mixc((255,255,255),cc,.3+.7*seg(d,0,5))));c.restore()
             sprite(c,('gold','silver','usdt')[k],i*5+v*1.6,x,y+(1-e)*220,(265,265,240)[k]*1.0,shadow=9);c.restore()
-        c.restore();e=out(seg(v,-1,8));c.save();c.translate(W/2,H/2);c.rotate(-4);hh=172*e*(1+.05*math.exp(-(v%12)/3));c.drawRect(skia.Rect.MakeXYWH(-1300,-hh,2600,2*hh),P(INK));c.save();c.clipRect(skia.Rect.MakeXYWH(-1300,-hh,2600,2*hh));hazard(c,skia.Rect.MakeXYWH(-1300,-hh,2600,22),t*5);hazard(c,skia.Rect.MakeXYWH(-1300,hh-22,2600,22),-t*5)
-        text(c,'GET STOCKED.',0,0,width=1660,p=P(BONE),fn=lambda i,n:(0,340*(1-out(seg(v,i*.8,i*.8+7))),1,1));c.restore();c.restore()
+        c.restore();e=out(seg(v,-3,4));c.save();c.translate(W/2,H/2);c.rotate(-4);hh=172*e*(1+.05*math.exp(-(v%12)/3));c.drawRect(skia.Rect.MakeXYWH(-1300,-hh,2600,2*hh),P(INK));c.save();c.clipRect(skia.Rect.MakeXYWH(-1300,-hh,2600,2*hh));hazard(c,skia.Rect.MakeXYWH(-1300,-hh,2600,22),t*5);hazard(c,skia.Rect.MakeXYWH(-1300,hh-22,2600,22),-t*5)
+        text(c,'GET STOCKED.',0,0,width=1660,p=P(BONE),fn=lambda i,n:(0,340*(1-out(seg(v,i*.6-3,i*.6+4))),1,1));c.restore();c.restore()
         z=inn(seg(v,40,48),2)
         if z>0:c.save();c.drawRect(skia.Rect.MakeXYWH(W*(1-z),0,W+10,H),P(HAZ));c.restore()
     c.restore()
@@ -355,7 +360,7 @@ def s_rooms(c,t):
     c.restore()
     for a,b,w,cc in((0,24,'ENTER',BONE),(24,48,'THE',BONE),(48,97,'BUNKER',HAZ)):
         if a<=v<b:
-            d=v-a;e=out(seg(d,-1,6),3);q=inn(seg(d,b-a-5,b-a),2) if b<97 else 0;c.save();c.translate(W/2,H/2);c.scale(lerp(2.6,1,e)*(1+d*.004),lerp(2.6,1,e)*(1+d*.004)*(1-q));wd={'ENTER':1300,'THE':820,'BUNKER':1600}[w]
+            d=v-a;e=out(seg(d,-1,6),3);q=inn(seg(d,b-a-5,b-a),2) if b<97 else 0;c.save();c.translate(W/2,H/2);c.scale(lerp(2.6,1,e)*(1+d*.004),lerp(2.6,1,e)*(1+d*.004)*(1-q));wd={'ENTER':1300,'THE':820,'BUNKER':1440}[w]
             text(c,w,0,0,width=wd,p=P(INK,.55*e,blur=30));text(c,w,0,0,width=wd,p=P(cc,e));c.restore()
     if v<6:c.drawRect(skia.Rect.MakeXYWH(-10,0,W*(1-out(v/6,3)),H),P(HAZ))
 # =================================================================== 8. the squeeze  912-960
@@ -383,13 +388,13 @@ def sparks(c,x,y,d,s=1.,sx=1.):
         if e>0:c.drawLine(x+r2*math.cos(a)*sx,y+r2*math.sin(a)*.8+g*.8,x+r*math.cos(a)*sx,y+r*math.sin(a)*.8+g,P((255,200,110),e,stroke=3.2*e+1,add=True))
 def s_logo(c,t):
     v=t-960;i=int(v);c.save();shake(c,t,(960,972,984,996,1056),24,3.)
-    if t<1056 and i<86:c.drawImageRect(img(f'{WD}/p/logo{i:03d}.png'),skia.Rect.MakeWH(W,H),skia.SamplingOptions(skia.CubicResampler.Mitchell()))
+    if t<1056 and i<86:c.drawImageRect(img(f'{WD}/p/logo{i:03d}.png'),skia.Rect.MakeXYWH(-W*.025,-H*.025,W*1.05,H*1.05),skia.SamplingOptions(skia.CubicResampler.Mitchell()))
     else:
-        m=out(seg(t,1055,1074),4);dr=seg(t,1056,1200);z=1+.0*m+.035*dr*0;st=img(f'{WD}/still/logo095.png');s=lerp(1.,.86,m)*(1+.018*(1-(1-dr)**2)*(m>0));ox=lerp(0,-505,m);c.save();c.translate(W/2+ox,H/2);c.scale(s,s)
-        c.drawImageRect(st,skia.Rect.MakeXYWH(-W*.75,-H*.75,W*1.5,H*1.5),SO);c.restore()
+        m=out(seg(t,1055,1074),4);dr=seg(t,1056,1200);z=1+.0*m+.035*dr*0;st=img(f'{WD}/still/logo095.png');s=lerp(1.05,.88,m)*(1+.018*(1-(1-dr)**2)*(m>0));ox=lerp(0,-505,m);c.save();c.translate(W/2+ox,H/2);c.scale(s,s)
+        q=skia.Paint(Shader=st.makeShader(skia.TileMode.kMirror,skia.TileMode.kMirror,SO,skia.Matrix.Translate(-W*.75,-H*.75).preConcat(skia.Matrix.Scale(W*1.5/st.width(),W*1.5/st.width()))));c.drawPaint(q);c.restore()
         g=skia.Paint(Shader=skia.GradientShader.MakeLinear([(620,0),(1250,0)],[col(INK,0),col(INK,.82*m)]));c.drawRect(skia.Rect.MakeXYWH(-50,-50,W+100,H+100),g)
     if v<4:c.drawRect(skia.Rect.MakeXYWH(-50,-50,W+100,H+100),P((255,226,170),.75*(1-v/4)))
-    for h,x,y in((0,1250,560),(12,900,520),(24,850,640),(36,620,540)):sparks(c,x,y,v-h,1.)
+    for h,x,y in((0,1200,560),(12,1090,560),(24,1060,570),(36,760,560)):sparks(c,x,y,v-h,1.)
     c.restore()
     if t>=1056:
         d=t-1056;x0=905;c.save();shake(c,t,(1056,1134),12)
@@ -397,10 +402,10 @@ def s_logo(c,t):
         n=lambda i,n:(0,0,*(lambda e:(e,e))(lerp(2.2,1,out(seg(d,i*.7-2,i*.7+5),3))),0,seg(d,i*.7-2,i*.7+1))
         text(c,'$BUNKER',x0,372,width=900,p=P((0,0,0),.6,blur=16),al=-1,fn=n);text(c,'$BUNKER',x0,372,width=900,p=P(BONE),al=-1,fn=n)
         for k,(a,w,cc) in enumerate(((24,'End times are near.',BONE),(30,'Stock your $BUNKER with essentials;',BONE),(36,'Gold, Silver & USDT.',HAZ))):
-            e=out(seg(d,a,a+12));y=538+k*68;c.save();c.clipRect(skia.Rect.MakeXYWH(x0-10,y-36,1000,74));text(c,w,x0+3,y+80*(1-e),h=39,f='C',p=P(cc),al=-1);c.restore()
+            e=out(seg(d,a,a+12));y=530+k*72;c.save();c.clipRect(skia.Rect.MakeXYWH(x0-10,y-38,1020,78));text(c,w,x0+3,y+84*(1-e),h=46 if k!=1 else 45,f='C',p=P(cc),al=-1);c.restore()
         e=out(seg(d,76,86),4);
         if e>0:
-            c.save();c.clipRect(skia.Rect.MakeXYWH(x0,752,900*e,130));c.drawRect(skia.Rect.MakeXYWH(x0,752,900,96),P(HAZ));text(c,'bunkertoken.xyz',x0+30,800,h=44,f='S',p=P(INK),al=-1);text(c,'@BunkerTokenX',x0+870,800,h=30,f='C',p=P(INK),al=1);c.restore()
+            c.save();c.clipRect(skia.Rect.MakeXYWH(x0,760,900*e,130));c.drawRect(skia.Rect.MakeXYWH(x0,760,900,100),P(HAZ));text(c,'bunkertoken.xyz',x0+30,810,h=44,f='S',p=P(INK),al=-1);text(c,'@BunkerTokenX',x0+872,810,h=33,f='C',p=P(INK),al=1);c.restore()
         c.restore()
 SC=[(0,96,s_hook,10),(96,192,s_tunnel,8),(192,288,s_vault,2),(288,384,s_gold,8),(384,480,s_silver,8),(480,576,s_usdt,8),(576,720,s_tx,5),(720,816,s_hold,8),(816,912,s_rooms,12),(912,960,s_build,8),(960,1200,s_logo,2)]
 HITS=[0,12,24,48,96,120,144,192,216,222,228,240,288,312,336,384,408,432,480,504,528,576,624,672,684,696,708,720,744,768,816,828,840,852,864,876,888,900,960,972,984,996,1056]
@@ -408,7 +413,8 @@ yy,xx=np.mgrid[0:H,0:W].astype(np.float32);VG=(1-.34*(((xx-W/2)/(W/2))**2*.6+((y
 GR=np.random.default_rng(1).normal(0,1,(4,H+64,W+64)).astype(np.float32);GR=np.stack([cv2.GaussianBlur(g,(0,0),.7)*1.6 for g in GR])
 def frame(f):
     a,b,fn,k=next(s for s in SC if s[0]<=f<s[1]);acc=np.zeros((H,W,3),np.float32)
-    if f>=1080 or 996+40<=f<1055:k=1
+    if f>=1100 or 1040<=f<1055:k=1
+    elif f>=1055:k=10 if f<1076 else 3
     for j in range(k):
         s=skia.Surface(W,H);c=s.getCanvas();fn(c,min(f+.55*j/k,b-.001));acc+=s.toarray(colorType=skia.kBGRA_8888_ColorType)[...,:3]
     i=acc/k
