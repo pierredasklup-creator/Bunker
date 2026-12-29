@@ -3,9 +3,9 @@
 const BUNKER = {
   x: "https://x.com/BunkerTokenX", // X (Twitter) profile, e.g. "https://x.com/yourhandle" or "@yourhandle". Shown in the bar at the top.
   mint: "3yee2yMQacViqSYSCZuaMSqsjAtpVVvoGNnpZCGHqREV", // SPL token mint address, e.g. "AbC...xyz". Shown in the top bar. Turns on Copy, the Explorer link and holdings lookup.
-  supply: null,        // e.g. "1,000,000,000"
-  launch: null,        // e.g. "14 March 2027, 18:00 UTC"
-  decimals: null,      // e.g. "6"
+  supply: "1,000,000,000", // e.g. "1,000,000,000"
+  launch: "29 December 2026", // e.g. "14 March 2027, 18:00 UTC"
+  decimals: "6", // e.g. "6"
   buy: null,           // https link where people can swap for $BUNKER. The buy button stays locked until this and mint are both set.
   venue: null,         // e.g. "Raydium"
   allocation: { gold: null, silver: null, usdt: null }, // e.g. "40%"
