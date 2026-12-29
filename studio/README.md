@@ -11,3 +11,5 @@ Scene source for the renders in `../assets`. Needs Python 3.13 and `pip install 
     python mov.py 0 1 2 3 4 5           # encode the clips into ../assets/film (needs ffmpeg)
 
 Share pack: `stickers.py`, `posters.py`, `pages.py`, `loops.py` and `broadcast.py` draw the social graphics with the mascot kit in `pack.py`.
+
+Film posters: `poster3d.py <plates> 1296 40 closed ajar inside wheel gold silver usdt trio`, then `film_posters.py <plates> <out>`.
