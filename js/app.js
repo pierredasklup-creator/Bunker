@@ -96,7 +96,7 @@ const buy = $('#buy'), canBuy = C.mint && /^https:\/\//.test(C.buy || ''); buy.t
 const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 function b58len(s) { const by = [0]; for (const c of s) { let k = B58.indexOf(c); if (k < 0) return -1; for (let i = 0; i < by.length; i++) { k += by[i] * 58; by[i] = k & 255; k >>= 8; } while (k) { by.push(k & 255); k >>= 8; } } let z = 0; while (z < s.length && s[z] === '1') z++; return (by.length === 1 && !by[0] ? 0 : by.length) + z; }
 let job = 0; const log = $('#log');
-async function type(lines) { const me = ++job; log.textContent = ''; if (calm) { log.textContent = lines.join('\n'); return true; } for (const l of lines) { for (let i = 0; i < l.length; i += 3) { if (me !== job) return false; log.textContent += l.slice(i, i + 3); await wait(12); } log.textContent += '\n'; await wait(90); } return me === job; }
+async function type(lines) { const me = ++job; log.textContent = ''; if (calm) { log.textContent = lines.join('\n'); return true; } for (const l of lines) { for (let i = 0; i < l.length; i += 3) { if (me !== job) return false; log.textContent += l.slice(i, i + 3); await wait(12); } if (me !== job) return false; log.textContent += '\n'; await wait(90); } return me === job; }
 async function holdings(owner) { const r = await fetch('/api/holdings?owner=' + encodeURIComponent(owner)); if (!r.ok) throw 0; return (await r.json()).amount; }
 $('#check').onsubmit = async e => {
   e.preventDefault(); const box = $('#wallet'), w = box.value.trim(); Sound.tick(); box.removeAttribute('aria-invalid');
