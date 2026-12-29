@@ -76,7 +76,7 @@ spec(ASSETS[0], true);
 /* ---------- launch desk */
 $('#ca').append(C.mint ? el('span', { textContent:C.mint }) : val(null)); $('#copy').disabled = !C.mint;
 $('#explorer').href = C.mint ? `https://explorer.solana.com/address/${encodeURIComponent(C.mint)}` : 'https://explorer.solana.com/';
-$('#caNote').textContent = C.mint ? 'Always compare the full address before you trade.' : 'No address has been published. The Explorer button opens the Solana Explorer home page until one is.';
+$('#caNote').textContent = C.mint ? (C.launch ? '' : 'The token is not live yet, so the Explorer may show nothing at this address. ') + 'Always compare the full address before you trade.' : 'No address has been published. The Explorer button opens the Solana Explorer home page until one is.';
 /* bar at the top: contract address and X, both straight from config.js */
 const short = m => innerWidth < 900 ? m.slice(0, 5) + '…' + m.slice(-5) : m;
 $('#topCa').append(C.mint ? el('span', { className:'ok', textContent:short(C.mint), title:C.mint }) : val(null)); if (innerWidth < 600) $('#strip .lab').textContent = 'Contract';
@@ -105,7 +105,7 @@ $('#check').onsubmit = async e => {
   if (w.split(/[\s,]+/).length >= 8 || b58len(w) === 64 || /^\[[\d,\s]+\]?$/.test(w)) { box.value = ''; return bad(['STOP. That looks like a seed phrase or private key.', 'It was cleared from this page and not sent anywhere.', 'If you have typed it on another site, move your funds to a new wallet.']); }
   if (b58len(w) !== 32) return bad(['Not a valid Solana address.', 'Addresses are 32 to 44 characters long and never contain 0, O, I or l.']);
   const head = [`Address   ${w.slice(0, 6)}...${w.slice(-6)}`, 'Format    Valid Solana public key'];
-  if (!C.mint) return type([...head, 'Holdings  Pending: the token has not launched', 'Rewards   Pending: no distributions exist yet', '', 'Nothing to claim. Ignore anyone who says otherwise.']);
+  if (!C.mint || !C.launch) return type([...head, 'Holdings  Pending: the token has not launched', 'Rewards   Pending: no distributions exist yet', '', 'Nothing to claim. Ignore anyone who says otherwise.']);
   if (!await type([...head, 'Holdings  Reading the ledger...'])) return; const me = job;
   let h; try { h = (await holdings(w)).toLocaleString('en-US') + ' $BUNKER'; } catch { h = 'Could not reach the Solana network. Try again shortly.'; }
   if (me === job) type([...head, 'Holdings  ' + h, 'Rewards   Pending: reward records are not published yet']);
